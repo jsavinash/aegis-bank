@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: wallets
+server:
+  port: 8098

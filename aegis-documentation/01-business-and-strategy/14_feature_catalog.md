@@ -11,7 +11,7 @@ This is the complete, exhaustive inventory of **~485 features** that can be inte
 > **Part I (§1–27):** the core retail-banking catalogue (~345 features).
 > **Part II (§28–37):** a deeper sweep adding credit-card tooling, super-app/embedded finance, business-banking depth, financial inclusion/agri-finance, advanced agentic AI, financial wellness, notifications/UX, documents, rewards, and emerging niche domains (~140 more features).
 >
-> Sources: 2026 teardown of Chase, BofA, Wells Fargo, Capital One, US Bank, SoFi, DBS (World's Best Digital Bank 2026), Nubank, Revolut, Monzo, Starling, Chime, Citi, J.P. Morgan; core platforms (Temenos, Oracle FLEXCUBE, TCS BaNCS, SAP Fioneer, 10x, MobiFin); Ostorlab 2,686-app scan; PSD2/PSD3; European Accessibility Act; WCAG 2.2 AA; stablecoin/embedded-finance (BVNK); green-banking (CIMB, NatWest, DBS, Vietcombank, Emirates NBD, Clarity AI/Cogo); Stripe/Rho/Brex/Novo business-banking analyses; World Bank / IFAD agri-finance & agent-network guides; super-app & wallet (Paytm, GCash, WeChat, MobiFin, BPC).
+> Sources: 2026 teardown of Chase, BofA, Wells Fargo, Capital One, US Bank, SoFi, DBS (World's Best Digital Bank 2026), Nubank, Revolut, Monzo, Starling, Chime, Citi, J.P. Morgan; core platforms (Apache Fineract, Mifos X, TigerBeetle); Ostorlab 2,686-app scan; PSD2/PSD3; European Accessibility Act; WCAG 2.2 AA; stablecoin/embedded-finance (BVNK); green-banking (CIMB, NatWest, DBS, Vietcombank, Emirates NBD, Clarity AI/Cogo); Stripe/Rho/Brex/Novo business-banking analyses; World Bank / IFAD agri-finance & agent-network guides; super-app & wallet (Paytm, GCash, WeChat, Mifos X, BPC).
 
 ---
 
@@ -958,7 +958,7 @@ Every use case above must satisfy these controls, scaled to autonomy and sensiti
 | Fraud triage / AML investigation | , , , | AI/ML platform (LangGraph + Temporal + MCP) |
 | RAG / KYC / policy Q&A | | LlamaIndex + Qdrant + Neo4j |
 | Guardrails on every agent | | NeMo + Llama Guard |
-| Eval of every use case | | Ragas + Braintrust + Langfuse |
+| Eval of every use case | | Ragas + Langfuse |
 | Document extraction | | Docling |
 | Regulatory change | | GraphRAG + Graphiti |
 

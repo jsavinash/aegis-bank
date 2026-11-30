@@ -3,3 +3,13 @@ spring:
     name: api-gateway
 server:
   port: 8000
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  tracing:
+    enabled: true

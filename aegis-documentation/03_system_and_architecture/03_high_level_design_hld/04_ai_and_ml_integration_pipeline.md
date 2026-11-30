@@ -31,7 +31,7 @@ flowchart LR
 | **Orchestration** | LangGraph + Temporal | Agents, HITL |
 | **RAG** | LlamaIndex + Qdrant + Neo4j | Retrieval, GraphRAG |
 | **Guardrails** | NeMo + Llama Guard | Fail-closed safety |
-| **Eval** | Ragas + Braintrust | Quality gates |
+| **Eval** | Ragas | Quality gates |
 | **Tracing** | Langfuse + OTel | Observability |
 | **Monitoring** | Evidently + custom | Drift, quality, fairness |
 | **Cache** | Redis / semantic cache | Cost/latency reduction |

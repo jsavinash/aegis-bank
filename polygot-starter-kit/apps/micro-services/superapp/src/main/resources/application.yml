@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: superapp
+server:
+  port: 8098

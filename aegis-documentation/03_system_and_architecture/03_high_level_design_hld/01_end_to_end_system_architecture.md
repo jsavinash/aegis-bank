@@ -37,7 +37,7 @@ flowchart TD
  LEND[Lending • Spring Boot / Quarkus]
  end
  subgraph BUS[Event Backbone]
- KAFKA[Redpanda/Kafka + Flink]
+ KAFKA[Kafka + Flink]
  end
  subgraph AI[AI Platform - Python]
  AGENTS[LangGraph Agents]
@@ -84,7 +84,7 @@ flowchart TD
 | **BFF** (GraphQL/REST) | Session validation, aggregation, channel-specific shaping | LIFE, ACC — all channels |
 | **Core Banking** (Ledger, Product Engine, CIF) | Double-entry ledger, config-driven products, customer master | CORE — accounts, deposits, balances |
 | **Domain Services** (Java: Payments, Cards, Lending) | Transactional workflows, idempotent writes | PAY, CARD, LEND |
-| **Event Backbone** (Redpanda/Kafka + Flink) | Durable events, stream processing, outbox | DATA, PLAT — cross-cutting |
+| **Event Backbone** (Kafka + Flink) | Durable events, stream processing, outbox | DATA, PLAT — cross-cutting |
 | **AI Platform** (LangGraph, LlamaIndex, Qdrant, Neo4j, vLLM) | Agents, RAG, vector + graph retrieval, inference | AI — servicing, insights, wealth, ops |
 | **AI Risk** (: Fraud, AML, Guard) | Real-time fraud scoring, agentic AML, guardrails | SEC, COMP — fraud, KYC/AML |
 | **Data Platform** (Iceberg/S3, ClickHouse) | Lakehouse, OLAP, history, reconciliation | DATA — analytics, reporting |
@@ -159,4 +159,4 @@ The ~46 AI use cases (7 domains) map onto the AI plane as follows (detail in `..
 - **AI as first-class** — the AI/risk plane is a peer of the transactional core, not an add-on.
 - **Fail-closed guardrails** — safety over availability for AI actions.
 - **Audit-ready** — every action produces an immutable audit event.
-- **Buy the core, build the moat** — ledger/product engine bought; AI/risk built.
+- **Adopt the core, build the moat** — ledger/product engine adopted; AI/risk built.

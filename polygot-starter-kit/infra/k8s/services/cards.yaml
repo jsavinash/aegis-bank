@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cards
+  namespace: aegis
+  labels: { app: cards }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: cards }
+  template:
+    metadata:
+      labels: { app: cards }
+    spec:
+      containers:
+      - name: cards
+        image: aegis/java:local
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8082
+        env:
+        - name: SERVICE
+          value: "cards"
+        - name: JAVA_TOOL_OPTIONS
+          value: "-Xmx128m"
+        - name: PORT
+          value: "8082"
+        readinessProbe:
+          tcpSocket: { port: 8082 }
+          initialDelaySeconds: 20
+          periodSeconds: 5
+        livenessProbe:
+          tcpSocket: { port: 8082 }
+          initialDelaySeconds: 60
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cards
+  namespace: aegis
+spec:
+  selector:
+    app: cards
+  ports:
+  - port: 8082
+    targetPort: 8082

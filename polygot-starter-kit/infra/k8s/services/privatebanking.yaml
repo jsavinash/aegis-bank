@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: privatebanking
+  namespace: aegis
+  labels: { app: privatebanking }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: privatebanking }
+  template:
+    metadata:
+      labels: { app: privatebanking }
+    spec:
+      containers:
+      - name: privatebanking
+        image: aegis/java:local
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8092
+        env:
+        - name: SERVICE
+          value: "privatebanking"
+        - name: JAVA_TOOL_OPTIONS
+          value: "-Xmx128m"
+        - name: PORT
+          value: "8092"
+        readinessProbe:
+          tcpSocket: { port: 8092 }
+          initialDelaySeconds: 20
+          periodSeconds: 5
+        livenessProbe:
+          tcpSocket: { port: 8092 }
+          initialDelaySeconds: 60
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: privatebanking
+  namespace: aegis
+spec:
+  selector:
+    app: privatebanking
+  ports:
+  - port: 8092
+    targetPort: 8092

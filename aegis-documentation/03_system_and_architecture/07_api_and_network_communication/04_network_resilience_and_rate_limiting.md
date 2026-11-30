@@ -26,7 +26,7 @@
 ## Network security
 
 - **TLS 1.3** everywhere; mTLS for service-to-service.
-- **WAF** at the edge; **DDoS protection** (Cloudflare/AWS Shield).
+- **WAF** at the edge; **DDoS protection** (APISIX/Coraza).
 - **Network segmentation** (VPC, private subnets).
 
 ## Multi-region

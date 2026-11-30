@@ -21,6 +21,22 @@ public final class RouteRegistry {
     ROUTES.put("security", "http://security:8088");
     ROUTES.put("business", "http://business:8089");
     ROUTES.put("treasury", "http://treasury:8090");
+    ROUTES.put("openbanking", "http://openbanking:8091");
+    ROUTES.put("notifications", "http://notifications:8091");
+    ROUTES.put("documents", "http://documents:8091");
+    ROUTES.put("rewards", "http://rewards:8091");
+    ROUTES.put("insurance", "http://insurance:8091");
+    ROUTES.put("kids", "http://kids:8092");
+    ROUTES.put("privatebanking", "http://privatebanking:8092");
+    ROUTES.put("sustainability", "http://sustainability:8092");
+    ROUTES.put("digitalassets", "http://digitalassets:8092");
+    ROUTES.put("merchant", "http://merchant:8092");
+    ROUTES.put("wallets", "http://wallets:8092");
+    ROUTES.put("inclusion", "http://inclusion:8092");
+    ROUTES.put("specialty", "http://specialty:8092");
+    ROUTES.put("superapp", "http://superapp:8092");
+    ROUTES.put("emerging", "http://emerging:8092");
+    ROUTES.put("aegis", "http://aegis:8000");
   }
 
   private RouteRegistry() {}
@@ -31,5 +47,9 @@ public final class RouteRegistry {
 
   public static List<String> services() {
     return ROUTES.keySet().stream().sorted().toList();
+  }
+
+  public static String upstream(String service) {
+    return ROUTES.get(service);
   }
 }

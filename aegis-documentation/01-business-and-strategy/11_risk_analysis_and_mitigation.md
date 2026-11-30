@@ -7,7 +7,7 @@
 | # | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|
 | R1 | Banking licence / BaaS partner delayed | Medium | High | Start legal early; fallback BaaS |
-| R2 | Core-banking integration complexity | High | High | Buy proven core; event-driven integration; phased |
+| R2 | Core-banking integration complexity | High | High | Adopt proven core; event-driven integration; phased |
 | R3 | AI pilots never reach production | High | High | Pick 2–3 deep wins; eval-gated CI; business-metric tracking |
 | R4 | Regulatory rejection of AI decisions | Medium | High | Explainability, HITL, audit trails, model risk governance |
 | R5 | Vendor lock-in (LLM/cloud/core) | Medium | Medium | LiteLLM routing; open weights; IaC portability |

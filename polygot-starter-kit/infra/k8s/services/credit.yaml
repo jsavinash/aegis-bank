@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: credit
+  namespace: aegis
+  labels: { app: credit }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: credit }
+  template:
+    metadata:
+      labels: { app: credit }
+    spec:
+      containers:
+      - name: credit
+        image: aegis/java:local
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8087
+        env:
+        - name: SERVICE
+          value: "credit"
+        - name: JAVA_TOOL_OPTIONS
+          value: "-Xmx128m"
+        - name: PORT
+          value: "8087"
+        readinessProbe:
+          tcpSocket: { port: 8087 }
+          initialDelaySeconds: 20
+          periodSeconds: 5
+        livenessProbe:
+          tcpSocket: { port: 8087 }
+          initialDelaySeconds: 60
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: credit
+  namespace: aegis
+spec:
+  selector:
+    app: credit
+  ports:
+  - port: 8087
+    targetPort: 8087

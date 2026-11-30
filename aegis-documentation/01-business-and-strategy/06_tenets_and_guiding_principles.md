@@ -6,7 +6,7 @@
 2. **Trust is the product.** Security, explainability, and auditability are features, not afterthoughts.
 3. **Humans are accountable.** High-consequence actions (file SAR, freeze, approve loan, move money) require human sign-off with a full audit trail. AI never acts autonomously on regulated actions.
 4. **Deterministic-first, AI-second.** Money math, authorization, and compliance rules are code; AI handles ambiguity and language, never invents numbers.
-5. **Buy the commodity, build the moat.** Buy the core banking ledger and data vendors; build the AI/risk plane and evals.
+5. **Adopt the commodity, build the moat.** Adopt the core banking ledger and data vendors; build the AI/risk plane and evals.
 6. **Config over code.** Products/fees/pricing are configuration; 485 features ≠ 485 codebases. One ledger, many products.
 7. **Eval-driven engineering.** No prompt/model/graph change merges without passing the tagged regression suite. Evals define "done," not vibes; the eval loop closes via online traces fed back into the dataset.
 8. **Accessibility by design.** WCAG 2.2 AA from day one; EAA-compliant in EU; axe-core CI + manual screen-reader testing.
@@ -33,6 +33,6 @@
 23. **Touching a model → Python.** Everything touching models, agents, RAG, evals, data pipelines is Python.
 24. **Touching money at speed → Java.** Ledger, payments, cards, fraud hot path, gateway: Java (Spring Boot/Quarkus) for low tail latency with virtual threads.
 25. **Touching a screen → TypeScript.** All customer/employee interfaces (mobile, web, BFF).
-26. **Touching the ledger product logic → buy, don't build.** Integrate via events/APIs; don't reimplement the core.
+26. **Touching the ledger product logic → adopt, don't build.** Integrate via events/APIs; don't reimplement the core.
 27. **Touching a contract → define it first.** OpenAPI/AsyncAPI/GraphQL; language is an implementation detail behind the contract.
 28. **Touching compliance → (Python) + human sign-off.** Never autonomous for regulated actions.

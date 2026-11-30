@@ -18,7 +18,7 @@
 
 | Secret | Store | Rotation |
 |---|---|---|
-| **DB credentials** | Vault / AWS Secrets Manager | Automatic |
+| **DB credentials** | Vault / OpenBao | Automatic |
 | **API keys (LLM)** | Vault (dynamic where possible) | 90 days |
 | **TLS certs** | ACM / cert-manager | Automatic |
 | **Signing keys** | KMS/HSM | Per policy |

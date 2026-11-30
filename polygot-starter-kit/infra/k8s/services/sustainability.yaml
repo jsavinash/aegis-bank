@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sustainability
+  namespace: aegis
+  labels: { app: sustainability }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: sustainability }
+  template:
+    metadata:
+      labels: { app: sustainability }
+    spec:
+      containers:
+      - name: sustainability
+        image: aegis/java:local
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8092
+        env:
+        - name: SERVICE
+          value: "sustainability"
+        - name: JAVA_TOOL_OPTIONS
+          value: "-Xmx128m"
+        - name: PORT
+          value: "8092"
+        readinessProbe:
+          tcpSocket: { port: 8092 }
+          initialDelaySeconds: 20
+          periodSeconds: 5
+        livenessProbe:
+          tcpSocket: { port: 8092 }
+          initialDelaySeconds: 60
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sustainability
+  namespace: aegis
+spec:
+  selector:
+    app: sustainability
+  ports:
+  - port: 8092
+    targetPort: 8092

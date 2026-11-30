@@ -39,7 +39,7 @@ Consolidated catalog of **all use cases** for Aegis Bank across three lenses: **
 | SY-06 | Run an agent workflow | LangGraph + Temporal |
 | SY-07 | Enforce a guardrail | NeMo + Llama Guard |
 | SY-08 | Record an audit event | Audit log |
-| SY-09 | Evaluate a model/prompt | Ragas + Braintrust (CI) |
+| SY-09 | Evaluate a model/prompt | Ragas (CI) |
 | SY-10 | Screen a tool result (injection) | Guardrails |
 | SY-11 | Route a model tier | LiteLLM |
 | SY-12 | Reconcile accounts | Temporal workflow |

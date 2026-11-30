@@ -16,7 +16,7 @@ Retail banks face three simultaneous, compounding pressures:
 
 A greenfield AI-first bank can:
 
-1. **Deliver the full product surface** — ~485 features across 37 sections (see [`14_feature_catalog.md`](14_feature_catalog.md)), built on a **config-driven core** (Thought Machine/Mambu) so 485 features ≠ 485 codebases. **Phase 1 production release** (accounts, cards, payments, security base) launches in ~3 months; Phase 2 adds full lending suite, multi-currency, passkeys, scam detection, robo-advisor; Phase 3 deepens with mortgages, agentic AI, business banking, embedded finance.
+1. **Deliver the full product surface** — ~485 features across 37 sections (see [`14_feature_catalog.md`](14_feature_catalog.md)), built on a **config-driven core** (Apache Fineract/Mifos X) so 485 features ≠ 485 codebases. **Phase 1 production release** (accounts, cards, payments, security base) launches in ~3 months; Phase 2 adds full lending suite, multi-currency, passkeys, scam detection, robo-advisor; Phase 3 deepens with mortgages, agentic AI, business banking, embedded finance.
 
 2. **Use AI as the decision engine across ~46 use cases** (see [`14_feature_catalog.md`](14_feature_catalog.md)) organized by four agent archetypes:
  - **Monitoring agents** (hot path): real-time fraud scoring (<150ms GNN/GBM), AML transaction monitoring, sanctions/PEP screening, cybersecurity triage.
@@ -26,7 +26,7 @@ A greenfield AI-first bank can:
 
  Sequencing rule: **fraud + servicing first** (lower fair-lending exposure, builds operating muscle) → AML as augmentation layer → underwriting only once governance model exists.
 
-3. **Turn compliance into competitive advantage** — every AI decision is traceable to data, model, policy, and human via: eval-gated CI (Ragas + Braintrust), grounded generation (citation-required), durable HITL (Temporal `interrupt()`), fail-closed guardrails (NeMo + Llama Guard), full OTel traceability. Regulators get audit-ready artefacts; competitors get pilot factories.
+3. **Turn compliance into competitive advantage** — every AI decision is traceable to data, model, policy, and human via: eval-gated CI (Ragas), grounded generation (citation-required), durable HITL (Temporal `interrupt()`), fail-closed guardrails (NeMo + Llama Guard), full OTel traceability. Regulators get audit-ready artefacts; competitors get pilot factories.
 
 4. **Capture the security whitespace** — ship passkeys (only 5% of apps), in-app scam detection (17%), behavioural biometrics, real-time fraud alerts with one-tap freeze, device binding — as table-stakes, not differentiators.
 
@@ -46,7 +46,7 @@ A greenfield AI-first bank can:
 
 - Data residency and regulatory scrutiny (must self-host where required).
 - Fair-lending scrutiny on underwriting (sequence late, human-in-loop).
-- Core-banking complexity (buy, don't build).
+- Core-banking complexity (adopt, don't build).
 
 ## Success metrics
 

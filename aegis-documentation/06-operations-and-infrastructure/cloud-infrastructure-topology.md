@@ -1,29 +1,28 @@
 # Cloud Infrastructure Topology
 
-> **Coverage:** infrastructure sized from feature volumes ([`../01-business-and-strategy/14_feature_catalog.md`](../01-business-and-strategy/14_feature_catalog.md)); operational failure modes from use cases ([`../03_system_and_architecture/01_requirements_and_capacity_estimation/07_use_case_catalog_all.md`](../03_system_and_architecture/01_requirements_and_capacity_estimation/07_use_case_catalog_all.md)).
+> **Open-source only, self-hosted.** All data services run as open-source operators on Kubernetes (data residency, no paid managed services).
 
 ## Topology
 
 `mermaid
 flowchart TD
- U[Users] --> CDN[CloudFront / Cloudflare]
- CDN --> LB[Global LB]
+ CDN --> LB[Global LB - MetalLB/Envoy]
  LB --> VPC1[VPC - Region A]
  LB --> VPC2[VPC - Region B - warm standby]
  subgraph RegionA[VPC - Region A]
- EKS[EKS cluster - 3 AZs]
- RDS[(RDS/Aurora Postgres)]
- REDIS[(ElastiCache Redis)]
- MSK[(MSK / Redpanda)]
- S3[(S3 - Iceberg)]
+ K8s[Kubernetes cluster - 3 AZs]
+ PG[(PostgreSQL - CloudNativePG)]
+ REDIS[(Redis - self-managed)]
+ KAFKA[(Kafka - Strimzi)]
+ OBJ[(MinIO - Iceberg)]
  QDR[(Qdrant)]
  NEO[(Neo4j)]
  end
 `
 
-## Accounts (AWS/GCP)
+## Accounts / clusters
 
-| Account | Purpose |
+| Cluster | Purpose |
 |---|---|
 | **prod** | Production workloads |
 | **staging** | Pre-prod |
@@ -34,17 +33,17 @@ flowchart TD
 ## Networking
 
 - **VPC** per environment; private subnets for data.
-- **Transit Gateway** for connectivity.
-- **PrivateLink** for managed services.
-- **WAF + Shield** at the edge.
+- **WireGuard** mesh for cross-region connectivity.
+- **CNI** (Cilium) for pod networking and network policies.
+- **Coraza / ModSecurity WAF** at the edge (via APISIX).
 
-## Data services
+## Data services (all OSS operators on Kubernetes)
 
-- **Aurora Postgres** (multi-AZ) — transactional.
-- **S3** — Iceberg lakehouse (versioned).
-- **MSK/Redpanda** — events.
-- **ElastiCache** — hot state.
-- **Qdrant/Neo4j** — self-managed on EKS (GPU nodes for vLLM).
+- **PostgreSQL (CloudNativePG)** (multi-AZ) — transactional.
+- **MinIO** — S3-compatible Iceberg lakehouse (versioned).
+- **Kafka (Strimzi)** — events.
+- **Redis** — hot state.
+- **Qdrant / Neo4j** — self-managed on Kubernetes (GPU nodes for vLLM).
 
 ## Environments
 

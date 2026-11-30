@@ -1,0 +1,15 @@
+# syntax=docker/dockerfile:1
+# Build ALL Java services once, then run any of them by setting SERVICE.
+FROM eclipse-temurin:21-jdk AS build
+WORKDIR /repo
+COPY . .
+RUN ./gradlew :micro-services:build -x test --no-daemon --max-workers=2 -Dorg.gradle.workers.max=2 -Dorg.gradle.jvmargs=-Xmx1g --stacktrace
+RUN ./gradlew :micro-services:accounts:bootJar :micro-services:payments:bootJar :micro-services:cards:bootJar :micro-services:billpay:bootJar :micro-services:lending:bootJar :micro-services:wealth:bootJar :micro-services:insights:bootJar :micro-services:credit:bootJar :micro-services:security:bootJar :micro-services:business:bootJar :micro-services:treasury:bootJar :micro-services:openbanking:bootJar :micro-services:notifications:bootJar :micro-services:documents:bootJar :micro-services:rewards:bootJar :micro-services:insurance:bootJar :micro-services:kids:bootJar :micro-services:privatebanking:bootJar :micro-services:sustainability:bootJar :micro-services:digitalassets:bootJar :micro-services:merchant:bootJar :micro-services:wallets:bootJar :micro-services:inclusion:bootJar :micro-services:specialty:bootJar :micro-services:superapp:bootJar :micro-services:emerging:bootJar :micro-services:api-gateway:bootJar --no-daemon --max-workers=2 -Dorg.gradle.workers.max=2 -Dorg.gradle.jvmargs=-Xmx1g --stacktrace
+RUN mkdir -p /jars && cp apps/micro-services/*/build/libs/*.jar /jars/
+
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY --from=build /jars/ /app/
+EXPOSE 8080
+# Pick the boot jar for the selected SERVICE (jars are named <service>.jar).
+ENTRYPOINT ["sh","-c","exec java -jar /app/${SERVICE}.jar --server.port=${PORT:-8080}"]

@@ -2,7 +2,7 @@
 
 ## Event backbone
 
-- **Kafka / Redpanda** for the event stream; **Flink** for stream processing.
+- **Kafka** for the event stream; **Flink** for stream processing.
 - **Topics** partitioned by entity (account, customer) for ordering.
 - **Schema registry** (Avro/Protobuf) for evolution; **compaction** for keyed topics.
 

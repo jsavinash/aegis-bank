@@ -17,16 +17,16 @@
 
 ## Supply (components that satisfy demand)
 
-Each demand (D-01…D-08) maps to a supplying component, with an open-source and a commercial option.
+Each demand (D-01…D-08) maps to a supplying component — open-source first, paid only where unavoidable (frontier LLM, consortium data).
 
-| Demand | Supplying component | Open-source stack | Commercial alternative |
+| Demand | Supplying component | Open-source stack (industry-leading) | Alternative (OSS) |
 |---|---|---|---|
-| D-01 Accounts | Core banking engine + Java microservices (Spring Boot / Quarkus) | **Apache Fineract** (Apache 2.0, ledger + REST API) or **Mifos X** (MPL 2.0, Fineract + web/mobile), **TigerBeetle** (high-throughput double-entry ledger) | Temenos, Mambu, Thought Machine |
-| D-02 Payments | Payments layer | **Hyperswitch** (Apache 2.0, Rust; 100+ processors, card vault) + **Apache Fineract** ledger | Marqeta, Stripe Issuing |
-| D-03 Cards | Card issuing & payment orchestration | **Hyperswitch** (card vault, 100+ processors) | Marqeta, Stripe Issuing |
-| D-04 Fraud scoring | AI risk plane | GNN/GBM + vLLM (open models) | Feedzai, Featurespace |
-| D-05 KYC/AML | Compliance plane | Docling, LlamaIndex, NeMo, **Apache Fineract** audit journal | Actimize, NICE |
-| D-06 Lending | Lending service | XGBoost + LangGraph; **Apache Fineract** loan/savings product engine | Temenos, Mambu |
+| D-01 Accounts | Core banking engine + Java microservices (Spring Boot / Quarkus) | **Apache Fineract** (Apache 2.0, ledger + REST API) or **Mifos X** (MPL 2.0, Fineract + web/mobile), **TigerBeetle** (high-throughput double-entry ledger) | Mifos X, TigerBeetle |
+| D-02 Payments | Payments layer | **Hyperswitch** (Apache 2.0, Rust; 100+ processors, card vault) + **Apache Fineract** ledger | Hyperswitch |
+| D-03 Cards | Card issuing & payment orchestration | **Hyperswitch** (card vault, 100+ processors) | Hyperswitch |
+| D-04 Fraud scoring | AI risk plane | GNN/GBM + vLLM (open models) | In-house GNN |
+| D-05 KYC/AML | Compliance plane | Docling, LlamaIndex, NeMo, **Apache Fineract** audit journal | OpenSanctions + in-house; paid: ComplyAdvantage/Alloy/Unit21 |
+| D-06 Lending | Lending service | XGBoost + LangGraph; **Apache Fineract** loan/savings product engine | Mifos X |
 | D-07 Assistant | AI platform | LangGraph + LlamaIndex | — |
 | D-08 Statements/documents | Document service + Data platform | Docling, Iceberg, ClickHouse | — |
 
@@ -36,7 +36,7 @@ Each demand (D-01…D-08) maps to a supplying component, with an open-source and
 |---|---|---|---|
 | 1 | Accounts & Deposits | 5M accounts | Core (ledger / product engine / CIF) |
 | 2 | Payments & Transfers | 5M/month | Payments service (Java) + Hyperswitch |
-| 3 | Cards | 20M/month auth | Cards service + card issuing (Hyperswitch/Marqeta) |
+| 3 | Cards | 20M/month auth | Cards service + card issuing (Hyperswitch/Hyperswitch) |
 | 4 | Bill Pay & Payment Mgmt | On demand | Payments service |
 | 5 | Lending & Credit | 100k/month apps | Lending service + XGBoost/LangGraph + Fineract |
 | 6 | Savings, Wealth & Investing | On demand | Core + Wealth (AI/Data) + robo-advisor |
@@ -74,9 +74,9 @@ Each demand (D-01…D-08) maps to a supplying component, with an open-source and
 
 ## Demand-supply gap analysis
 
-- **Core:** buy the ledger/product engine (Thought Machine/Mambu) per D-01 and integrate via events; Apache Fineract/Mifos X is the open-source fallback only if we build. If we build, budget for operational ownership (hardening, upgrades, backup/DR, no vendor SLA).
+- **Core:** buy the ledger/product engine (Apache Fineract/Mifos X) per D-01 and integrate via events; Apache Fineract/Mifos X is the open-source fallback only if we build. If we build, budget for operational ownership (hardening, upgrades, backup/DR, no vendor SLA).
 - **Fraud/AML:** build the AI plane; scale horizontally.
 - **Assistant:** stateless agents + shared vector/graph stores; scale via K8s.
-- **Data:** Kafka/Redpanda + Iceberg + ClickHouse; scale storage/compute independently.
+- **Data:** Kafka + Iceberg + ClickHouse; scale storage/compute independently.
 - **Platform/infra:** K8s + Terraform + ArgoCD; multi-region for Tier 0.
 - **Domains 11–37:** mostly config-driven products on the bought core + shared AI/data plane, not bespoke codebases.

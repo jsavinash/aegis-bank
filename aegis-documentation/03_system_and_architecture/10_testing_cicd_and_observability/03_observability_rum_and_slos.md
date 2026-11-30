@@ -4,12 +4,12 @@
 
 | Pillar | Tool |
 |---|---|
-| **Traces** | OpenTelemetry → Grafana Tempo / Datadog |
+| **Traces** | OpenTelemetry → Grafana Tempo |
 | **Metrics** | Prometheus + Grafana |
-| **Logs** | Loki / Datadog (retention-tiered; PII-redacted) |
+| **Logs** | Loki (retention-tiered; PII-redacted) |
 | **LLM traces** | Langfuse (self-hosted) |
-| **RUM** | Grafana Faro / Datadog RUM |
-| **Synthetic** | Blackbox / Checkly |
+| **RUM** | Grafana Faro |
+| **Synthetic** | Blackbox Exporter / Grafana Synthetic Monitoring |
 | **Profiling / replay** | Pyroscope; session replay (opt-in) |
 
 ## SLOs

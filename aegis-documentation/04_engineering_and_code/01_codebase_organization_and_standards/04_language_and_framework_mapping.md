@@ -15,7 +15,7 @@ Maps the **full project** — all **~485 features** (37 sections, 15 feature typ
 | **AI is Python.** | Everything touching models, agents, RAG, evals, data pipelines → **Python**. Non-negotiable (PyTorch/HF/LangGraph/LlamaIndex/vLLM/NeMo/Ragas are Python-first). |
 | **Money moves fast in Java.** | Latency-critical transactional paths (ledger, payments, cards, fraud hot-path, gateways) → **Java** (Spring Boot / Quarkus). Low tail latency, virtual threads, strong type system, industry-standard for core banking, massive JVM ecosystem. |
 | **Screens are TypeScript.** | All customer/employee interfaces → **TypeScript** (React Native/Flutter for mobile, Next.js for web). |
-| **Buy the core, don't code it.** | The ledger/product engine is a **bought** system (Thought Machine/Mambu/Temenos) — its internals are Java; you integrate, you don't reimplement. |
+| **Adopt the core, don't code it.** | The ledger/product engine is a **bought** system (Apache Fineract/Mifos X/Apache Fineract) — its internals are Java; you integrate, you don't reimplement. |
 | **Java only at the edges.** | **Java/Kotlin** only if you adopt a JVM core or need heavy enterprise integration (SWIFT, mainframe). |
 | **Config over code.** | Products, fees, pricing are **configuration** in the core, not hard-coded modules — 485 features must not mean 485 codebases. |
 | **Contract-first.** | Every service speaks **OpenAPI/AsyncAPI/GraphQL** — language is an implementation detail behind a contract. |
@@ -28,7 +28,7 @@ Maps the **full project** — all **~485 features** (37 sections, 15 feature typ
 
 | Type | Features | Language | Primary frameworks | Notes |
 |---|---|---|---|---|
-| **CORE** | 32 | Java (ledger) · config in core | Spring Boot / Quarkus, JPA/Hibernate + Flyway · or bought core (Temenos/Mambu) | Double-entry, idempotent, ACID; correctness > velocity |
+| **CORE** | 32 | Java (ledger) · config in core | Spring Boot / Quarkus, JPA/Hibernate + Flyway · or bought core (Apache Fineract/Mifos X) | Double-entry, idempotent, ACID; correctness > velocity |
 | **PAY** | 42 | Java | Spring Boot / Quarkus, Kafka, Flink (Java/Python) | Event-driven, exactly-once, ISO 20022 |
 | **CARD** | 29 | Java | card-auth service (gRPC), Redis | <150ms authorization; tokenisation via vault |
 | **LEND** | 32 | Python (decisioning) + Java (servicing) | Python: `scikit-learn`/`xgboost`, `fastapi` · Java: loan servicing (Spring Boot) | ML underwriting + explainability |
@@ -50,7 +50,7 @@ Maps the **full project** — all **~485 features** (37 sections, 15 feature typ
 
 | § | Section | Language(s) | Framework(s) / stack |
 |---|---|---|---|
-| 1 | Accounts & Deposits | Java (core) · config | Spring Boot / Quarkus, JPA/Hibernate + Flyway; or Temenos/Mambu |
+| 1 | Accounts & Deposits | Java (core) · config | Spring Boot / Quarkus, JPA/Hibernate + Flyway; or Apache Fineract/Mifos X |
 | 2 | Payments & Transfers | Java | Spring Boot / Quarkus, Kafka, Flink; ISO 20022 |
 | 3 | Cards | Java | gRPC card-auth, Redis, tokenisation vault |
 | 4 | Bill Pay | Java + TypeScript | Spring Boot + Next.js scheduler UI |
@@ -102,7 +102,7 @@ The 44 `AI` + 25 `COMP` + 32 `SEC` features share one Python AI plane (see [../.
 | Training / fine-tune | **PyTorch** + **HF Transformers** + **PEFT/Unsloth** |
 | Fraud GNN | **PyTorch Geometric** / **DGL** + **LightGBM** |
 | Guardrails | **NeMo Guardrails** + **Llama Guard** |
-| Eval | **Ragas** + **Braintrust** + **Langfuse** |
+| Eval | **Ragas** + **Ragas** + **Langfuse** |
 | Documents | **Docling** |
 | Feature store | **Feast** |
 | ML serving | **BentoML** / **KServe** |
@@ -122,7 +122,7 @@ Maps the AI use-case catalog ([14_feature_catalog.md](../../01-business-and-stra
 | KYC/KYB & CDD automation | Workflow | Python | LangGraph + Docling + Qdrant + NeMo | Warm |
 | Sanctions/PEP screening | Monitoring | Python | fuzzy-match + ML scoring + Qdrant | Warm |
 | Customer service / contact centre | Workflow | Python (+TS UI) | LangGraph + LlamaIndex + MCP + vLLM | Warm (streaming) |
-| Fraud alert confirmation (cardholder) | Task | Python | LangGraph + Twilio/voice + NeMo | Warm |
+| Fraud alert confirmation (cardholder) | Task | Python | LangGraph + Asterisk/voice + NeMo | Warm |
 | Credit underwriting & memo | Task | Python | XGBoost + LangGraph + vLLM + doc extraction | Warm |
 | Alternative-data credit scoring | Monitoring | Python | XGBoost/LightGBM + Feast | Batch/online |
 | Wealth RM copilot / planning | Multi-agent | Python | LlamaIndex + LangGraph + vLLM | Warm |
@@ -145,15 +145,15 @@ Maps the AI use-case catalog ([14_feature_catalog.md](../../01-business-and-stra
 | BFF / GraphQL | **Apollo GraphQL** (TypeScript) | tRPC |
 | Mobile | **React Native** (Expo) / **Flutter** | Native Swift/Kotlin |
 | Web | **Next.js** (TypeScript) | Remix, SvelteKit |
-| Auth / identity | **Keycloak** / **Ory** (passkeys) | Auth0, Cognito |
-| Event bus | **Redpanda/Kafka** + **Flink** | NATS, Pulsar |
-| Ledger (build) | Java + Postgres / event-sourcing | **Buy**: Temenos/Mambu |
-| Feature store | **Feast** | Tecton |
+| Auth / identity | **Keycloak** / **Ory** (passkeys) | — |
+| Event bus | **Kafka** + **Flink** | NATS, Pulsar |
+| Ledger (build) | Java + Postgres / event-sourcing | **Adopt**: Apache Fineract/Mifos X |
+| Feature store | **Feast** | — |
 | Data transform | **dbt** | — |
 | Orchestration (data) | **Dagster** | Airflow, Prefect |
-| IaC / CD | **Terraform** + **ArgoCD** | Pulumi, Flux |
-| Observability | **OTel + Grafana** | Datadog |
-| LLM tracing/eval | **Langfuse** + **Ragas** + **Braintrust** | LangSmith, Arize |
+| IaC / CD | **Terraform** + **ArgoCD** | Flux, CDK |
+| Observability | **OTel + Grafana** | — |
+| LLM tracing/eval | **Langfuse** + **Ragas** | Arize Phoenix |
 
 ---
 
@@ -162,7 +162,7 @@ Maps the AI use-case catalog ([14_feature_catalog.md](../../01-business-and-stra
 1. **Touching a model → Python.** No exceptions (features + every AI use case).
 2. **Touching money at speed → Java.** Ledger, payments, cards, fraud hot path, gateway.
 3. **Touching a screen → TypeScript.** Mobile, web, BFF.
-4. **Touching the ledger product logic → buy, don't build.** Integrate via events/APIs.
+4. **Touching the ledger product logic → adopt, don't build.** Integrate via events/APIs.
 5. **Touching many products → configure, don't hardcode.** Product engine, not 485 modules.
 6. **Touching a contract → define it first.** OpenAPI/AsyncAPI/GraphQL; language is an implementation detail.
 7. **Touching compliance → (Python) + human sign-off.** Never autonomous for regulated actions.

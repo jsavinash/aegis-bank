@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aegis-config
+  namespace: aegis
+data:
+  LOG_LEVEL: "INFO"
+  EVENT_BACKEND: "inmemory"
+  PERSISTENCE_BACKEND: "inmemory"

@@ -29,7 +29,7 @@
 
 ## Pagination, filtering & idempotency
 
-- **Cursor pagination** for lists; **filter/sort** via query params.
+- **Continue pagination** for lists; **filter/sort** via query params.
 - **Idempotency-Key** on all writes; **rate-limit** headers (`RateLimit-*`).
 
 ## Webhooks

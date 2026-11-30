@@ -4,7 +4,7 @@
 
 - **Purpose:** decouple deploy from release; enable canary and rollback.
 - **Types:** release toggles, ops toggles, permission toggles, experiment toggles.
-- **Storage:** centralised flag service (e.g., Unleash/LaunchDarkly) or in-house.
+- **Storage:** centralised flag service (e.g., Unleash/Unleash) or in-house.
 - **Lifecycle:** every flag has an owner and an expiry; stale flags are removed.
 
 ## Experimentation

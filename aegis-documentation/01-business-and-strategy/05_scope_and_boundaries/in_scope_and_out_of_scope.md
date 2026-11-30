@@ -52,7 +52,7 @@ Aegis Bank is a **full-featured retail digital bank**. Every product surface in 
 |---|---|
 | **Physical branch network** | Digital-first; branches handled via partners/locators, not owned |
 | **Proprietary payment scheme / card network** | Rely on existing rails (Visa/Mastercard/ACH/FedNow/SEPA); not issuing own scheme |
-| **Own core-banking ledger build** | Buy/configure a ledger product engine (build-vs-buy decision, see [`../10_cost_roi_and_alternatives/build_vs_buy_options.md`](../10_cost_roi_and_alternatives/build_vs_buy_options.md)) |
+| **Own core-banking ledger build** | Buy/configure a ledger product engine (build-vs-adopt decision, see [`../10_cost_roi_and_alternatives/build_vs_buy_options.md`](../10_cost_roi_and_alternatives/build_vs_buy_options.md)) |
 
 ## Notes
 

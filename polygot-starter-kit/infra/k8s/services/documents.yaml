@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: documents
+  namespace: aegis
+  labels: { app: documents }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: documents }
+  template:
+    metadata:
+      labels: { app: documents }
+    spec:
+      containers:
+      - name: documents
+        image: aegis/java:local
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8091
+        env:
+        - name: SERVICE
+          value: "documents"
+        - name: JAVA_TOOL_OPTIONS
+          value: "-Xmx128m"
+        - name: PORT
+          value: "8091"
+        readinessProbe:
+          tcpSocket: { port: 8091 }
+          initialDelaySeconds: 20
+          periodSeconds: 5
+        livenessProbe:
+          tcpSocket: { port: 8091 }
+          initialDelaySeconds: 60
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: documents
+  namespace: aegis
+spec:
+  selector:
+    app: documents
+  ports:
+  - port: 8091
+    targetPort: 8091

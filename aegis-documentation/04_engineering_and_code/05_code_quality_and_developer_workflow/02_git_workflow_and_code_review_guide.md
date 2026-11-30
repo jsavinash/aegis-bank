@@ -34,5 +34,5 @@
 
 ## AI-assisted development
 
-- **AI coding agents** (Claude Code/Cursor) with `AGENTS.md` conventions.
+- **AI coding agents** (Aider/Continue) with `AGENTS.md` conventions.
 - **Humans review** all AI-generated code; no auto-merge of Tier 0.

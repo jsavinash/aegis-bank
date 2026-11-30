@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: accounts
+  namespace: aegis
+  labels: { app: accounts }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: accounts }
+  template:
+    metadata:
+      labels: { app: accounts }
+    spec:
+      containers:
+      - name: accounts
+        image: aegis/java:local
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8081
+        env:
+        - name: SERVICE
+          value: "accounts"
+        - name: JAVA_TOOL_OPTIONS
+          value: "-Xmx128m"
+        - name: PORT
+          value: "8081"
+        readinessProbe:
+          tcpSocket: { port: 8081 }
+          initialDelaySeconds: 20
+          periodSeconds: 5
+        livenessProbe:
+          tcpSocket: { port: 8081 }
+          initialDelaySeconds: 60
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: accounts
+  namespace: aegis
+spec:
+  selector:
+    app: accounts
+  ports:
+  - port: 8081
+    targetPort: 8081

@@ -82,6 +82,15 @@ docker-up: ## Start docker compose (redis + services)
 docker-down: ## Stop docker compose
 	docker compose down
 
+k8s-deploy: ## Build images + deploy the full stack on local kind (Kubernetes)
+	./scripts/k8s-deploy.sh
+k8s-deploy-fast: ## Deploy on kind without rebuilding images
+	./scripts/k8s-deploy.sh --no-build
+k8s-status: ## Show pods
+	kubectl get pods -n aegis
+k8s-delete: ## Delete the local kind cluster
+	kind delete cluster --name aegis || true
+
 docs: ## Build docs
 	mkdocs build
 security: ## Security scans

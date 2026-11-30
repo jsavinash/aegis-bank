@@ -1,4 +1,9 @@
-"""Model routing (cheap vs reasoning tiers)."""
+"""Model routing (OSS-first, frontier only where unavoidable).
+
+Default is self-hosted open weights (vLLM/Ollama). Frontier APIs (OpenAI /
+Anthropic / Google Gemini) are the unavoidable paid option for top-tier
+reasoning and are routed via LiteLLM. Never hard-wire a single vendor.
+"""
 
 from dataclasses import dataclass
 
@@ -7,12 +12,16 @@ from dataclasses import dataclass
 class Route:
     tier: str
     model: str
+    hosted: str  # "self" (OSS) | "frontier" (paid)
 
 
 ROUTES = {
-    "fast": Route("fast", "gemini-4-hydrogen"),
-    "balanced": Route("balanced", "gemini-4-neon"),
-    "reasoning": Route("reasoning", "claude-opus-5.5"),
+    # OSS self-hosted (default) — open weights served by vLLM/Ollama
+    "local": Route("local", "qwen3-32b", "self"),
+    "fast": Route("fast", "qwen3-8b", "self"),
+    # Frontier APIs (unavoidable paid) — routed via LiteLLM
+    "balanced": Route("balanced", "gemini-4-neon", "frontier"),
+    "reasoning": Route("reasoning", "claude-opus-5.5", "frontier"),
 }
 
 _STEP_TABLE = {

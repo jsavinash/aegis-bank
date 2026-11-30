@@ -5,4 +5,6 @@ COPY pyproject.toml uv.lock ./
 COPY apps/aegis apps/aegis
 COPY libs libs
 RUN uv sync --package aegis
-CMD ["uv","run","aegis"]
+EXPOSE 8000
+# Serve the FastAPI app (uvicorn is pulled in ephemerally so the lock stays unchanged).
+CMD ["uv","run","--with","uvicorn","uvicorn","aegis.app:app","--host","0.0.0.0","--port","8000"]

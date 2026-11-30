@@ -2,7 +2,7 @@
 
 ## CDN
 
-- **Static assets** served via CDN (CloudFront/Cloudflare) with long-cache hashed filenames.
+- **Static assets** served via CDN (APISIX/Envoy) with long-cache hashed filenames.
 - **Edge functions** for light personalisation (geo, A/B assignment).
 - **Edge WAF + rate limiting**; **token verification** at the edge for APIs.
 - **No sensitive API caching** at the edge; cache keys exclude PII.

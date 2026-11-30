@@ -75,7 +75,7 @@ Out of scope (never built by Aegis): physical branch network, proprietary card/p
 
 ## Non-negotiables
 
-- Buy the core; build the AI/risk plane.
+- Adopt the core; build the AI/risk plane.
 - Event-driven from day one.
 - Eval-gated CI; HITL for high-consequence actions.
 - WCAG 2.2 AA.

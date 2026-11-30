@@ -1,0 +1,36 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - gateway.yaml
+  - aegis.yaml
+  - api.yaml
+  - data-platform-cronjob.yaml
+  - ingress.yaml
+  - services/accounts.yaml
+  - services/billpay.yaml
+  - services/business.yaml
+  - services/cards.yaml
+  - services/credit.yaml
+  - services/digitalassets.yaml
+  - services/documents.yaml
+  - services/emerging.yaml
+  - services/inclusion.yaml
+  - services/insights.yaml
+  - services/insurance.yaml
+  - services/kids.yaml
+  - services/lending.yaml
+  - services/merchant.yaml
+  - services/notifications.yaml
+  - services/openbanking.yaml
+  - services/payments.yaml
+  - services/privatebanking.yaml
+  - services/rewards.yaml
+  - services/security.yaml
+  - services/specialty.yaml
+  - services/superapp.yaml
+  - services/sustainability.yaml
+  - services/treasury.yaml
+  - services/wallets.yaml
+  - services/wealth.yaml

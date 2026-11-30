@@ -15,7 +15,7 @@ Prove Aegis is **correct, secure, compliant, accessible, and reliable** before a
 | **Accessibility** | WCAG 2.2 AA | axe-core + manual | Every PR |
 | **Performance** | Load/latency | k6, Gatling | Pre-release |
 | **Security** | SAST/DAST/pentest | Semgrep, ZAP, external | Pre-release |
-| **AI eval** | Prompts/models/RAG | Ragas, Braintrust | Every PR (blocking) |
+| **AI eval** | Prompts/models/RAG | Ragas | Every PR (blocking) |
 
 ## Test data
 

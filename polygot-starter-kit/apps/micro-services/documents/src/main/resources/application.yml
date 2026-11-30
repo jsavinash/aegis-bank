@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: documents
+server:
+  port: 8099

@@ -6,7 +6,7 @@
 - **Feature detection** over UA sniffing; **minimal conditional polyfills**; documented support matrix.
 - **Security:** strict CSP, no inline scripts, SRI for third-party.
 - **Storage:** IndexedDB for offline cache; no sensitive data in localStorage.
-- **Monitoring:** window error/unhandledrejection → Sentry/RUM.
+- **Monitoring:** window error/unhandledrejection → GlitchTip/RUM.
 
 ## Web workers
 

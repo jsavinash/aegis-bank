@@ -3,9 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "start": "tsx src/server.ts"
+  },
   "dependencies": {
     "hono": "^4",
     "@trpc/server": "^11",
+    "@hono/node-server": "^1",
     "@aegis/core": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4"
   }
 }

@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: business
+  namespace: aegis
+  labels: { app: business }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: business }
+  template:
+    metadata:
+      labels: { app: business }
+    spec:
+      containers:
+      - name: business
+        image: aegis/java:local
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8089
+        env:
+        - name: SERVICE
+          value: "business"
+        - name: JAVA_TOOL_OPTIONS
+          value: "-Xmx128m"
+        - name: PORT
+          value: "8089"
+        readinessProbe:
+          tcpSocket: { port: 8089 }
+          initialDelaySeconds: 20
+          periodSeconds: 5
+        livenessProbe:
+          tcpSocket: { port: 8089 }
+          initialDelaySeconds: 60
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: business
+  namespace: aegis
+spec:
+  selector:
+    app: business
+  ports:
+  - port: 8089
+    targetPort: 8089

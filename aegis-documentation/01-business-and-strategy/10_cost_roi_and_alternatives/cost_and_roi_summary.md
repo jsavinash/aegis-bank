@@ -6,9 +6,11 @@
 
 | Bucket | Notes | Relative cost |
 |---|---|---|
-| **Core banking licence** | Per-account / per-transaction pricing | High (fixed) |
-| **Cloud infra** | EKS, GPU (vLLM), storage, streaming | Medium |
-| **Data licences** | KYC/AML/fraud feeds | Medium |
+| **Core banking (OSS self-hosted)** | Apache Fineract/Mifos X; no licence, run/DR cost | Medium (fixed) |
+| **Cloud infra** | Kubernetes, GPU (vLLM), storage, streaming | Medium |
+| **Open data + enrichment** | OpenSanctions + open KYC/AML/fraud feeds | Low |
+| **Frontier LLM API (unavoidable)** | OpenAI/Anthropic/Gemini via LiteLLM; offset by self-host | Medium (controllable) |
+| **Paid consortium data (optional)** | ComplyAdvantage/Alloy/Unit21/Sift; only where coverage requires | Medium |
 | **AI inference** | Routed; self-host for residency | Medium (controllable) |
 | **Engineering** | Platform, AI, channels, security | High (people) |
 | **Compliance & audit** | Pen-test, model validation | Low–medium |

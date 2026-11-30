@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inclusion
+  namespace: aegis
+  labels: { app: inclusion }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: inclusion }
+  template:
+    metadata:
+      labels: { app: inclusion }
+    spec:
+      containers:
+      - name: inclusion
+        image: aegis/java:local
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8092
+        env:
+        - name: SERVICE
+          value: "inclusion"
+        - name: JAVA_TOOL_OPTIONS
+          value: "-Xmx128m"
+        - name: PORT
+          value: "8092"
+        readinessProbe:
+          tcpSocket: { port: 8092 }
+          initialDelaySeconds: 20
+          periodSeconds: 5
+        livenessProbe:
+          tcpSocket: { port: 8092 }
+          initialDelaySeconds: 60
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inclusion
+  namespace: aegis
+spec:
+  selector:
+    app: inclusion
+  ports:
+  - port: 8092
+    targetPort: 8092

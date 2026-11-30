@@ -30,7 +30,7 @@
 
 ## Monitoring
 
-- **RUM** (Grafana Faro / Datadog RUM) segmented by device/geo/route.
+- **RUM** (Grafana Faro) segmented by device/geo/route.
 - **Synthetic** checks for critical journeys.
 - **Alerts** on budget breach; dashboards per route.
 

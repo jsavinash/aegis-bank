@@ -10,7 +10,7 @@
 | **E2E** | Critical journeys | Playwright, Detox |
 | **Accessibility** | WCAG 2.2 AA | axe-core, manual screen-reader |
 | **Performance** | Load, latency | k6, Gatling |
-| **AI eval** | Prompts/models/RAG | Ragas, Braintrust (CI gate) |
+| **AI eval** | Prompts/models/RAG | Ragas (CI gate) |
 | **Security** | SAST/DAST/pentest | Semgrep, OWASP ZAP |
 
 ## CI stages & environments

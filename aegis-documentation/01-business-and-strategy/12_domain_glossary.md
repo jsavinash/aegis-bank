@@ -37,7 +37,7 @@ Banking-specific terms used throughout this documentation set. The general gloss
 | **BentoML / KServe** | ML model serving (GNN/GBM fraud models at low latency). |
 | **Langfuse** | Self-hostable LLM tracing/evaluation platform (OTel-compatible). |
 | **Ragas** | RAG evaluation (faithfulness, answer relevancy, context precision/recall). |
-| **Braintrust** | Eval-as-CI platform; gates merges on regression suites. |
+| **Ragas** | Eval-as-CI platform; gates merges on regression suites. |
 | **NeMo Guardrails** | Programmable conversational rails (input/output/tool-call); fail-closed. |
 | **Llama Guard** | Safety classifier behind a guardrail. |
 | **OPA / Cedar** | Externalized authorization policy engine. |

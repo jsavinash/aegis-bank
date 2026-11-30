@@ -34,17 +34,19 @@
 ## 3. The stack (layer by layer)
 
 > Format: **Primary pick** — why · *Alternative(s)* · *Existing repo status*.
+>
+> **Paid/unavoidable services:** the default is open-source and self-hosted. A **paid service is retained only where OSS cannot match** — (1) **frontier LLM APIs** (OpenAI / Anthropic / Google Gemini) for top-tier reasoning, routed via LiteLLM alongside self-hosted open weights (vLLM/Ollama); and (2) **consortium KYC/AML/fraud data** (ComplyAdvantage / Alloy / Unit21 / Sift / Forter / Featurespace) where network-effect coverage has no OSS equivalent. All other layers are OSS.
 
 ### Layer 0 — Core Banking (System of Record)
 
 | Concern | Primary pick | Why | Alternative | Repo today |
 |---|---|---|---|---|
-| Core ledger / product engine | **Thought Machine Vault** or **Mambu** (buy) · **build** on an event-sourced ledger if full control needed | Config-driven products (accounts/loans/deposits = config, not code) → 485-feature breadth without 485 codebases; real-time multi-currency ledger | Temenos / Oracle FLEXCUBE / 10x / TCS BaNCS; open-source: **Apache Fineract**, **Frappe/Meta** | — (not yet built) |
+| Core ledger / product engine | **Apache Fineract** or **Mifos X** (adopt) · **build** on an event-sourced ledger if full control needed | Config-driven products (accounts/loans/deposits = config, not code) → 485-feature breadth without 485 codebases; real-time multi-currency ledger | Mifos X / TigerBeetle; open-source: **Apache Fineract**, **Frappe/Meta** | — (not yet built) |
 | General ledger | Core-native GL + double-entry sub-ledgers | Auditability, regulatory reporting | — | — |
-| Event backbone | **Redpanda** (Kafka-compatible) or **Apache Kafka** + **Flink** | Every txn emits an event → real-time fraud/AML/analytics; 10x pattern | NATS / Pulsar / Kinesis | (Postgres) only |
+| Event backbone | **Apache Kafka** + **Flink** | Every txn emits an event → real-time fraud/AML/analytics; event-driven pattern | NATS / Pulsar | (Postgres) only |
 | Transaction DB | **PostgreSQL 16** (primary) + **pgvector** | One DB for ledger, audit, and (small) vectors; transactional JOINs | CockroachDB / Yugabyte for multi-region | ✅ |
 
-**Verdict:** Buy the core (Vault/Mambu) if speed-to-market matters; build only if "ledger as a differentiator" is core to the thesis. Either way, **event-driven from day one** — the AI plane is impossible without a real-time event stream.
+**Verdict:** Adopt the core (Fineract/Mifos X) if speed-to-market matters; build only if "ledger as a differentiator" is core to the thesis. Either way, **event-driven from day one** — the AI plane is impossible without a real-time event stream.
 
 ---
 
@@ -52,8 +54,8 @@
 
 | Concern | Primary pick | Why | Alternative | Repo today |
 |---|---|---|---|---|
-| Identity / CIAM | **Keycloak** (self-host) or **Ory Kratos/Hydra** — with **FIDO2/passkeys** + risk-adaptive MFA | Passkeys in only 5% of apps (Ostorlab) → competitive edge; self-host for data residency | Auth0 / Okta CIC / AWS Cognito | (JWT + RBAC) |
-| API gateway / WAF | **APISIX** or **Cloudflare** + **AWS WAF** | Rate limiting, mTLS, schema validation, bot defense; richer AI plugin set (ai-proxy, ai-rate-limiting, ai-cache, ai-rag); 36 HTTP extended Gateway API features | Kong (Enterprise) / Envoy / AWS API Gateway | — |
+| Identity / CIAM | **Keycloak** (self-host) or **Ory Kratos/Hydra** — with **FIDO2/passkeys** + risk-adaptive MFA | Passkeys in only 5% of apps (Ostorlab) → competitive edge; self-host for data residency | Keycloak / Ory | (JWT + RBAC) |
+| API gateway / WAF | **Apache APISIX** + **Coraza/ModSecurity WAF** | Rate limiting, mTLS, schema validation, bot defense; richer AI plugin set (ai-proxy, ai-rate-limiting, ai-cache, ai-rag); 36 HTTP extended Gateway API features | Envoy | — |
 | BFF / API layer | **GraphQL (Apollo)** for app BFF + **REST/OpenAPI** for partner/open-banking | GraphQL for flexible client queries; REST for PSD2/partner contracts | tRPC / gRPC | ✅ FastAPI routers |
 | API docs / contract | **OpenAPI 3.1** + **Spectral** linting in CI | Contract-first; gates breaking changes | — | FastAPI auto-docs |
 
@@ -81,14 +83,14 @@ This is where AI-first is won or lost. The 7 pillars from `04_ai_stack_pillars.m
 | **Durable execution** | **Temporal** | Crash-proof, days-long HITL waits, idempotent side effects | DBOS / Restate / Inngest | (Temporal stubs) |
 | **Tool connectivity** | **MCP** servers per system-of-record | Universal agent-tool standard; OAuth, elicitation | Direct function calling | (MCP-shaped) |
 | **RAG engine** | **LlamaIndex** (vector + KG + fusion + router) | Purpose-built RAG; GraphRAG + hybrid + routing | LangChain, Haystack | (hand-rolled) |
-| **Vector DB** | **Qdrant** | Rich metadata filtering (tenant isolation), HNSW, local→cloud | pgvector (<10M), Weaviate, Milvus | (pgvector DDL) |
-| **Graph DB** | **Neo4j** + **Graphiti** (temporal KG) | Temporal validity (superseded rules), mule-ring detection | TigerGraph, Memgraph, Postgres+Age | (in-memory GraphStore) |
-| **Inference (prod)** | **vLLM** (PagedAttention, constrained decoding, `--tool-strict-level parameter`) | High-throughput, OpenAI-compatible, schema-valid outputs | TGI, SGLang, TensorRT-LLM | (MockLLM) |
+| **Vector DB** | **Qdrant** | Rich metadata filtering (tenant isolation), HNSW, local→cloud | pgvector (<10M), Milvus | (pgvector DDL) |
+| **Graph DB** | **Neo4j** + **Graphiti** (temporal KG) | Temporal validity (superseded rules), mule-ring detection | Postgres+Age | (in-memory GraphStore) |
+| **Inference (prod)** | **vLLM** (PagedAttention, constrained decoding, `--tool-strict-level parameter`) | High-throughput, OpenAI-compatible, schema-valid outputs; self-host open weights for residency | Frontier APIs (OpenAI/Anthropic/Gemini) for top-tier reasoning; TGI, SGLang, TensorRT-LLM | (MockLLM) |
 | **Inference (dev)** | **Ollama** | One-command local models | LM Studio | — |
-| **Model gateway** | **LiteLLM** (or Portkey) | Multi-provider routing, fallbacks, budgets, caching | OpenRouter | LLMRouter |
+| **Model gateway** | **LiteLLM** | Multi-provider routing, fallbacks, budgets, caching; routes OSS + frontier APIs | Ollama | LLMRouter |
 | **Training / fine-tune** | **PyTorch + HF Transformers + PEFT/Unsloth** | LoRA/QLoRA on one GPU; standard | — | — |
-| **Embeddings / rerank** | **sentence-transformers / BGE** + cross-encoder reranker | Reranking is the biggest retrieval-quality lever | Cohere/AI21 rerank API | |
-| **Feature store** | **Feast** (offline: Iceberg/S3, online: Redis) | Online/offline parity prevents training-serving skew | Tecton, Hopsworks | — |
+| **Embeddings / rerank** | **sentence-transformers / BGE** + cross-encoder reranker | Reranking is the biggest retrieval-quality lever | BGE reranker | |
+| **Feature store** | **Feast** (offline: Iceberg/S3, online: Redis) | Online/offline parity prevents training-serving skew | — | — |
 | **ML serving (non-LLM)** | **BentoML** or **KServe** / **Ray Serve** | GNN/GBM fraud models at low latency | Triton, Seldon | (deterministic scorer) |
 | **Document AI** | **Docling** (IBM) → Markdown/JSON | Best open parser for statements/KYC/regulatory PDFs | LlamaParse, Unstructured | — |
 
@@ -98,13 +100,13 @@ This is where AI-first is won or lost. The 7 pillars from `04_ai_stack_pillars.m
 
 | Concern | Primary pick | Why | Alternative | Repo today |
 |---|---|---|---|---|
-| **Streaming** | **Redpanda/Kafka** + **Flink** | Event-time correctness, exactly-once, stream enrichment | Kinesis + Lambda | — |
+| **Streaming** | **Kafka** + **Flink** | Event-time correctness, exactly-once, stream enrichment | NATS / Pulsar | — |
 | **Lakehouse** | **Apache Iceberg** on **S3** | Open table format; time-travel (critical for AML temporal queries) | Delta Lake, Hudi | — |
-| **Warehouse / OLAP** | **ClickHouse** (real-time analytics) or **Snowflake/BigQuery** | Fast analytical queries over txn events | Druid, DuckDB | — |
+| **Warehouse / OLAP** | **ClickHouse** (real-time analytics) | Fast analytical queries over txn events | Druid, DuckDB | — |
 | **Transformation** | **dbt** | Versioned, tested SQL models | — | — |
 | **Orchestration (data)** | **Dagster** or **Airflow** | Asset-aware pipelines for ingestion/training | Prefect | — |
 | **Data catalog / lineage** | **OpenMetadata** or **DataHub** | Governance for a regulated bank | — | — |
-| **Reverse ETL** | **Census / Hightouch** | Sync ML scores back into core/CRM | — | — |
+| **Reverse ETL** | **Airbyte / Meltano** | Sync ML scores back into core/CRM | — | — |
 
 ---
 
@@ -112,12 +114,12 @@ This is where AI-first is won or lost. The 7 pillars from `04_ai_stack_pillars.m
 
 | Concern | Primary pick | Why | Alternative | Repo today |
 |---|---|---|---|---|
-| **LLM tracing** | **Langfuse** (self-hosted in VPC) | Framework-agnostic, open-source, data residency | LangSmith, Arize Phoenix | (OTel) |
-| **RAG eval** | **Ragas** + **Braintrust** (eval-as-CI) | Faithfulness/relevancy metrics; CI gates on PR | DeepEval | (LLMJudge + suite) |
+| **LLM tracing** | **Langfuse** (self-hosted in VPC) | Framework-agnostic, open-source, data residency | Arize Phoenix | (OTel) |
+| **RAG eval** | **Ragas** (eval-as-CI) | Faithfulness/relevancy metrics; CI gates on PR | DeepEval | (LLMJudge + suite) |
 | **LLM-as-judge** | Calibrated, bias-controlled, pinned (existing) | Consistent scoring across model/prompt changes | — | ✅ |
-| **Metrics/logs/traces** | **OpenTelemetry** → **Grafana** (Tempo/Loki/Prometheus) or **Datadog** | One standard for every layer | — | ✅ OTel |
-| **APM / real user monitoring** | **Grafana Faro** / Datadog RUM | Front-end + API performance | Sentry | — |
-| **AIOps / anomaly** | **Grafana ML** / Datadog Watchdog | Detect fraud-model drift, latency anomalies | — | — |
+| **Metrics/logs/traces** | **OpenTelemetry** → **Grafana** (Tempo/Loki/Prometheus) | One standard for every layer | — | ✅ OTel |
+| **APM / real user monitoring** | **Grafana Faro** | Front-end + API performance | GlitchTip | — |
+| **AIOps / anomaly** | **Grafana ML** | Detect fraud-model drift, latency anomalies | — | — |
 
 ---
 
@@ -125,13 +127,13 @@ This is where AI-first is won or lost. The 7 pillars from `04_ai_stack_pillars.m
 
 | Concern | Primary pick | Why | Alternative | Repo today |
 |---|---|---|---|---|
-| **Guardrails** | **NeMo Guardrails** + **Llama Guard 4** | Only framework validating tool calls/results; fail-closed | Guardrails AI | |
-| **Secrets management** | **HashiCorp Vault** | Dynamic secrets, rotation, HSM-backed | AWS Secrets Manager | — |
+| **Guardrails** | **NeMo Guardrails** + **Llama Guard 4** | Only framework validating tool calls/results; fail-closed | Llama Guard | |
+| **Secrets management** | **HashiCorp Vault** | Dynamic secrets, rotation, HSM-backed | OpenBao | — |
 | **Policy / authz** | **Open Policy Agent (OPA)** / Cedar | Externalized, auditable authorization | — | (RBAC) |
-| **KYC / KYB / AML** | **ComplyAdvantage / Alloy / Unit21** (or in-house ) | Sanctions/PEP/adverse-media data + orchestration | Sumsub, Onfido | ✅ |
-| **Fraud data** | **Sift / Forter / Featurespace** (or in-house) | Network effect + consortium data | — | ✅ |
-| **SIEM** | **Elastic Security / Splunk** | Compliance-grade logging, threat detection | — | audit_events |
-| **Data privacy** | Consent manager + **GDPR/CCPA** tooling (OneTrust / open-source) | Consent lifecycle, DSAR automation | — | — |
+| **KYC / KYB / AML** | **OpenSanctions + in-house** | Sanctions/PEP/adverse-media data + orchestration | ComplyAdvantage / Alloy / Unit21 (paid, consortium data) | ✅ |
+| **Fraud data** | **In-house + open consortium data** | Network effect + consortium data | Sift / Forter / Featurespace (paid, network effect) | ✅ |
+| **SIEM** | **OpenSearch Security / Wazuh** | Compliance-grade logging, threat detection | — | audit_events |
+| **Data privacy** | Open-source consent manager + **GDPR/CCPA** tooling | Consent lifecycle, DSAR automation | — | — |
 
 ---
 
@@ -139,8 +141,8 @@ This is where AI-first is won or lost. The 7 pillars from `04_ai_stack_pillars.m
 
 | Concern | Primary pick | Why | Alternative | Repo today |
 |---|---|---|---|---|
-| **Compute** | **Kubernetes (EKS/GKE)** + Karpenter | Elastic, multi-service; GPU node pools for vLLM | Serverless (Lambda/Cloud Run) for spiky warm path | `Dockerfile`, `docker-compose` |
-| **IaC** | **Terraform** (or **Pulumi**) | Reproducible multi-env infra | CDK | — |
+| **Compute** | **Kubernetes** + Karpenter | Elastic, multi-service; GPU node pools for vLLM | Serverless (Knative/OpenFaaS) for spiky warm path | `Dockerfile`, `docker-compose` |
+| **IaC** | **Terraform** | Reproducible multi-env infra | CDK | — |
 | **GitOps / CD** | **Argo CD** + **GitHub Actions** | Declarative deploys, rollback | Flux, Spinnaker | — |
 | **Service mesh** | **Istio** (or Linkerd) | mTLS, retries, traffic splitting for canary | — | — |
 | **CI** | **GitHub Actions** with eval gates | Eval-gated merges are the AI-first quality moat | GitLab CI | — |
@@ -167,10 +169,10 @@ flowchart TD
  end
 
  subgraph CORE["Core Banking (System of Record)"]
- VAULT["Core Ledger + Product Engine<br/>(Thought Machine / Mambu / Fineract)"]
+ VAULT["Core Ledger + Product Engine<br/>(Apache Fineract / Mifos X)"]
  GL["General Ledger"]
  CIF["Customer Info File"]
- EVT["Event Bus (Redpanda/Kafka + Flink)"]
+ EVT["Event Bus (Kafka + Flink)"]
  end
 
  subgraph AIPLANE["AI Platform"]
@@ -186,7 +188,7 @@ flowchart TD
 
  subgraph DATA["Data Platform"]
  ICE[("Iceberg on S3")]
- OLAP[("ClickHouse / Snowflake")]
+ OLAP[("ClickHouse / ClickHouse")]
  DBT["dbt"]
  end
 
@@ -205,7 +207,7 @@ flowchart TD
 
  subgraph OBS["Observability & Eval"]
  LF["Langfuse + OTel"]
- EVAL["Ragas + Braintrust"]
+ EVAL["Ragas"]
  end
 
  CH --> GW --> ID --> BFF
@@ -234,8 +236,8 @@ The stack is only half of AI-first; the **way you build** is the other half.
 
 | Practice | Tooling | What it means |
 |---|---|---|
-| **Eval-driven development** | Braintrust/Ragas + GitHub Action gate | No prompt/model/graph change merges without passing the tagged regression suite. Evals are the definition of "done." |
-| **AI coding agents** | Claude Code / Cursor / Copilot + repo rules (AGENTS.md) | Agents write boilerplate, tests, migrations; humans review. Keep an `AGENTS.md` so agents know your conventions. |
+| **Eval-driven development** | Ragas + GitHub Action gate | No prompt/model/graph change merges without passing the tagged regression suite. Evals are the definition of "done." |
+| **AI coding agents** | Aider / Continue + repo rules (AGENTS.md) | Agents write boilerplate, tests, migrations; humans review. Keep an `AGENTS.md` so agents know your conventions. |
 | **Spec-first** | This doc set + OpenAPI schemas | Specs drive codegen (clients, mocks, tests). |
 | **Prompt & model versioning** | Git + Langfuse + `PROMPT_VERSION` | Every prompt/model is versioned and reproducible. |
 | **Synthetic data** | Strong model + validator | Generate labelled fraud/AML/regulatory scenarios for evals and fine-tuning (real outcomes are scarce). |
@@ -249,8 +251,8 @@ The stack is only half of AI-first; the **way you build** is the other half.
 
 | Decision | Recommendation | Why |
 |---|---|---|
-| **Core banking** | **Buy** (Thought Machine / Mambu) for MVP; revisit build if ledger is the differentiator | 485 features on a config-driven core beats 485 hand-built modules; faster to compliance |
-| **KYC/AML/fraud data** | **Buy data** (ComplyAdvantage/Alloy/Unit21/Sift) + **build the intelligence plane** | Data is a commodity; the agentic reasoning + eval loop is your moat |
+| **Core banking** | **Adopt** (Apache Fineract / Mifos X) for MVP; revisit build if ledger is the differentiator | 485 features on a config-driven core beats 485 hand-built modules; faster to compliance |
+| **KYC/AML/fraud data** | **Adopt open data** (OpenSanctions) + **build the intelligence plane** | Data is a commodity; the agentic reasoning + eval loop is your moat |
 | **LLM** | **Multi-provider via LiteLLM**; self-host open weights (vLLM) for residency | Avoid lock-in; route cost/quality per step |
 | **Observability** | **Self-host Langfuse + Grafana** | Data residency + no per-seat cost for a regulated bank |
 | **Agent orchestration** | **Build on LangGraph + Temporal** | Frameworks are commodities; your agent graphs + evals are the IP |
@@ -263,7 +265,7 @@ The stack is only half of AI-first; the **way you build** is the other half.
 |---|---|---|---|
 | **P0 — Foundation** | Weeks 0–4 | Postgres + pgvector, FastAPI, Keycloak, (guardrails, LLM router, eval harness) | Eval-gated CI; offline mock → real LLM |
 | **P1 — AI core** | Weeks 4–10 | LangGraph + Temporal + MCP, Qdrant + Neo4j + LlamaIndex, vLLM, Langfuse + Ragas | One agentic flow (AML or support) end-to-end, traced and eval-gated |
-| **P2 — Bank MVP** | Weeks 10–20 | Core (buy), Redpanda + Flink, mobile (RN) + web (Next.js), real-time fraud (GNN) | Sub-150ms fraud + agentic assistant in prod |
+| **P2 — Bank MVP** | Weeks 10–20 | Core (adopt), Kafka + Flink, mobile (RN) + web (Next.js), real-time fraud (GNN) | Sub-150ms fraud + agentic assistant in prod |
 | **P3 — Scale** | Months 5–9 | Iceberg + ClickHouse, Feast, BentoML/KServe, OPA + Vault, multi-region K8s | 10k+ TPS, champion/challenger, drift monitors |
 | **P4 — Moat** | Months 9+ | Fine-tuned models (Unsloth), GraphRAG regulatory, super-app, embedded finance/BaaS | Self-improving evals; proprietary fine-tunes; agentic everything |
 
@@ -276,7 +278,7 @@ The stack is only half of AI-first; the **way you build** is the other half.
 | **LLM vendor lock-in** | LiteLLM gateway + `BaseLLM` abstraction; self-host open weights via vLLM |
 | **Eval debt** | Eval gate in CI from day one; tagged regression suites; online eval on prod traces |
 | **Data residency / regulation** | Self-host Langfuse, Qdrant, Neo4j, vLLM in-VPC; OPA policy; data catalog |
-| **Core-banking complexity** | Buy the core; event-driven integration; don't rebuild a ledger unless it's the thesis |
+| **Core-banking complexity** | Adopt the core; event-driven integration; don't rebuild a ledger unless it's the thesis |
 | **Cost blow-up (agent loops)** | LiteLLM budgets, model routing, retrieval budgeting, Temporal checkpointing |
 | **Security (MCP injection)** | NeMo tool-result rails, least-privilege task-scoped creds, approval gates, signed principals |
 | **Latency (fraud path)** | GNN/GBM hot path with precomputed embeddings; LLM only on warm path; async budgets |
@@ -286,7 +288,7 @@ The stack is only half of AI-first; the **way you build** is the other half.
 
 ## 9. One-line stack summary
 
-**Buy the core** (Thought Machine/Mambu), **stream everything** (Redpanda + Flink), **make AI a first-class layer** (LangGraph + Temporal + MCP + LlamaIndex + Qdrant + Neo4j + vLLM), **gate everything with evals** (Langfuse + Ragas + Braintrust), **secure by construction** (NeMo + Llama Guard + OPA + Vault), **run on K8s + Terraform + ArgoCD**, and **build the team around eval-driven, human-accountable, AI-first delivery**.
+**Adopt the core** (Apache Fineract/Mifos X), **stream everything** (Kafka + Flink), **make AI a first-class layer** (LangGraph + Temporal + MCP + LlamaIndex + Qdrant + Neo4j + vLLM), **gate everything with evals** (Langfuse + Ragas), **secure by construction** (NeMo + Llama Guard + OPA + Vault), **run on K8s + Terraform + ArgoCD**, and **build the team around eval-driven, human-accountable, AI-first delivery**.
 
 ---
 

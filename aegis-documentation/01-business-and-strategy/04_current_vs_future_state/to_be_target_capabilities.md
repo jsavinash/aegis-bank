@@ -10,7 +10,7 @@
 
 | Capability | Target state | Enabled by | Phase |
 |---|---|---|---|
-| **Real-time ledger** | Event-driven core; every txn emits an event | Core banking + Redpanda/Kafka + Flink | 1 |
+| **Real-time ledger** | Event-driven core; every txn emits an event | Core banking + Kafka + Flink | 1 |
 | **AI fraud engine** | Sub-150ms GNN/GBM scoring + agentic triage | Python ML + vLLM warm path | 1 |
 | **Agentic AML** | Multi-agent investigation + SAR drafting + HITL | LangGraph + Temporal + GraphRAG | 1 |
 | **Digital onboarding** | <10 min, automated KYC/KYB | Docling + identity + workflow agent | 1 |

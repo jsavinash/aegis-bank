@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wealth
+  namespace: aegis
+  labels: { app: wealth }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: wealth }
+  template:
+    metadata:
+      labels: { app: wealth }
+    spec:
+      containers:
+      - name: wealth
+        image: aegis/java:local
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8085
+        env:
+        - name: SERVICE
+          value: "wealth"
+        - name: JAVA_TOOL_OPTIONS
+          value: "-Xmx128m"
+        - name: PORT
+          value: "8085"
+        readinessProbe:
+          tcpSocket: { port: 8085 }
+          initialDelaySeconds: 20
+          periodSeconds: 5
+        livenessProbe:
+          tcpSocket: { port: 8085 }
+          initialDelaySeconds: 60
+          periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wealth
+  namespace: aegis
+spec:
+  selector:
+    app: wealth
+  ports:
+  - port: 8085
+    targetPort: 8085

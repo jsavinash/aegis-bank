@@ -51,10 +51,10 @@ The three projects are deliberately *architecturally different*, not three flavo
 - **Document/vision:** SAR narratives must reference scanned KYC docs, signatures, and bank statements. A vision model handles page-level extraction (entities, amounts, dates) into the structured evidence bundle, with the raw page kept as citation.
 
 ### Layer 4 — Evaluation & self-improvement
-- **Offline eval (CI gate):** a versioned dataset of ~500 real + synthetic alerts with analyst-approved dispositions. Each prompt/model/graph change runs in CI; a regression *fails the build* (Braintrust/LangSmith experiment model). Metrics: disposition accuracy vs. senior analyst, evidence-completeness (did the narrative cite the decisive transactions?), SAR-field schema validity.
+- **Offline eval (CI gate):** a versioned dataset of ~500 real + synthetic alerts with analyst-approved dispositions. Each prompt/model/graph change runs in CI; a regression *fails the build* (Ragas/Langfuse experiment model). Metrics: disposition accuracy vs. senior analyst, evidence-completeness (did the narrative cite the decisive transactions?), SAR-field schema validity.
 - **LLM-as-judge, calibrated:** judges score narrative quality (defensibility, completeness, typology correctness) on a **rubric**, pairwise where possible, with **position/verbosity bias controls** and a **pinned judge model** (the 2026 guidance: models are bad at absolute 1–10, good at "is A better than B"; version the judge or your historical scores drift). Judge outputs are themselves traced and periodically checked against human labels.
 - **Online eval + telemetry:** production traces sampled and scored (hallucination rate, citation-groundedness, guardrail-violation rate). Bad traces are one-click promoted into the offline dataset — the eval loop *closes*.
-- **Guardrails:** NeMo Guardrails 0.24.1 (Apache-2.0, active) for input/output/tool-call rails — it is the only major 2026 framework that validates *tool calls and tool results* (the riskiest text is a tool result carrying injected instructions). Llama Guard 4 as the content classifier behind a rail, with the hard rule that **fail-closed**: if a model-backed check can't run, treat as blocked and alert. Deterministic checks (regex, schema) run first (2.6ms Guardrails AI / 5.1ms NeMo); model checks only where a rule can't decide.
+- **Guardrails:** NeMo Guardrails 0.24.1 (Apache-2.0, active) for input/output/tool-call rails — it is the only major 2026 framework that validates *tool calls and tool results* (the riskiest text is a tool result carrying injected instructions). Llama Guard 4 as the content classifier behind a rail, with the hard rule that **fail-closed**: if a model-backed check can't run, treat as blocked and alert. Deterministic checks (regex, schema) run first (2.6ms NeMo Guardrails / 5.1ms NeMo); model checks only where a rule can't decide.
 
 ## 3. Modern AI tech stack (justified)
 
@@ -68,7 +68,7 @@ The three projects are deliberately *architecturally different*, not three flavo
 | Vector store | **pgvector (HNSW)** for <10M vectors; **Qdrant** when tenant-filtered recall matters | pgvector HNSW = 18ms p99, one DB, transactional JOINs; Qdrant's filtered-HNSW is the one feature worth a separate store (pgvector `ef_search=100` collapsed to 0.71 recall on 0.5%-selective tenant filter; Qdrant held 0.98). |
 | Graph | **Neo4j** or Postgres-with-Apache-Age; **Graphiti** (temporal KG) for superseded-edges | Temporal KG matters for AML time patterns; Graphiti is the open framework behind Zep. |
 | Memory | **Postgres + pgvector** tables (auditable) + **LangGraph store**; Mem0 optional for analyst-facing chat | Every memory framework writes to a DB anyway; for a regulated audit trail you want rows you can join to case data and restore — a plain table beats a memory framework's opaque extraction. |
-| Observability / eval | **LangSmith** or **Arize Phoenix** (OTel-native, ELv2, free self-host) + **Braintrust** (eval-as-CI) | Phoenix is OTel-native (no lock-in) and free to self-host; Braintrust is eval-first with GitHub-Action CI gating; LangSmith if standardised on LangGraph. |
+| Observability / eval | **Langfuse** or **Arize Phoenix** (OTel-native, ELv2, free self-host) + **Ragas** (eval-as-CI) | Phoenix is OTel-native (no lock-in) and free to self-host; Ragas is eval-first with GitHub-Action CI gating; Langfuse if standardised on LangGraph. |
 | Guardrails | **NeMo Guardrails 0.24.1** + **Llama Guard 4** | Only framework validating tool calls/results; fail-closed; deterministic rails first for latency. |
 | Workflow/CI | GitHub Actions + eval gates; Terraform; **OpenTelemetry** everywhere | OTel is the lingua franca — traces from every layer land in one backend. |
 
@@ -196,14 +196,14 @@ flowchart TD
 | Concern | Choice (Nov 2026) | Why |
 |---|---|---|
 | Hot-path scoring | **GNN / Graph Transformer** (PyG / DGL) + **LightGBM** ensemble | Sub-150ms; graph reasoning is the edge over per-txn models. Served as precomputed embeddings + a small inference service. |
-| Streaming | **Kafka / Kinesis** + **Flink** for feature computation | Event-time correctness, exactly-once; standard for fraud streams. |
+| Streaming | **Kafka** + **Flink** for feature computation | Event-time correctness, exactly-once; standard for fraud streams. |
 | Feature store | **Feast** or Redis/DynamoDB online store | Online/offline parity is the #1 cause of training-serving skew. |
-| Graph store | **Neo4j** (or TigerGraph) for neighbourhood queries; graph-embedding service | 2-hop neighbourhood at decision time must be <20ms. |
+| Graph store | **Neo4j** (or Neo4j) for neighbourhood queries; graph-embedding service | 2-hop neighbourhood at decision time must be <20ms. |
 | Vector store | **pgvector** (typologies, merchant terms, customer history) | Small corpus, transactional, one DB. |
 | Warm-path orchestration | **LangGraph** + **Temporal** (escalations can wait) | Graph HITL for step-up/escalation; durable escalation queue. |
 | Inference | **Claude Opus 5.5 / Gemini 4 Argon** (reasoning), **Gemini 4 Hydrogen** (fast) | Route by risk tier; Argon leads tool-use/autonomy. |
 | Structured output | **vLLM constrained decoding** (`--tool-strict-level parameter`) or provider-native strict schemas | Guarantees schema-valid verdicts; two-pass to avoid tool suppression. |
-| Observability | **Arize Phoenix / LangSmith** + real-time dashboards | Trace every warm-path decision; monitor drift and false-positive rate live. |
+| Observability | **Arize Phoenix / Langfuse** + real-time dashboards | Trace every warm-path decision; monitor drift and false-positive rate live. |
 | Guardrails | **NeMo Guardrails** + deterministic checks | Fail-closed; tool-result injection defence. |
 | Infra | Kubernetes (or serverless warm path), **Terraform**, OTel | Standard; warm path scales independently of hot path. |
 
@@ -316,7 +316,7 @@ flowchart LR
 | Embedding/rerank | strong embedding model + cross-encoder reranker | Reranking is the single biggest lever on retrieval quality (2026 consensus). |
 | Inference | **Claude Opus 5.5 / Fable 5.2** (reasoning), cheap model for extraction | Knowledge-work leadership; route by step. |
 | Structured output | vLLM constrained decoding / provider strict schemas | Typed obligations/controls/gaps. |
-| Observability / eval | **Braintrust** (eval-as-CI) + **LangSmith/Arize** | CI-gated regression suite is the product's quality moat; Braintrust's GitHub Action posts eval diffs on PRs. |
+| Observability / eval | **Ragas** (eval-as-CI) + **Langfuse/Arize Phoenix** | CI-gated regression suite is the product's quality moat; Ragas's GitHub Action posts eval diffs on PRs. |
 | Guardrails | **NeMo Guardrails** + Llama Guard 4 | Indirect-injection defence on documents; fail-closed. |
 | Infra | serverless ingestion + Postgres/pgvector + Neo4j; OTel | Standard, auditable. |
 
@@ -371,8 +371,8 @@ flowchart TD
 **Precedents (2026):**
 - **Microsoft Research GraphRAG** (LazyGraphRAG / GraphRAG Zero) — sub-second retrieval, global-query wins; the canonical GraphRAG reference.
 - **HippoRAG 2** — the most consistent graph method across benchmarks, near-vector prompt footprint.
-- **Harvey / Legora / Robin AI** (legal-AI) — adjacent market proving LLM legal reasoning + HITL at enterprise scale (Harvey *acquired Guardrails AI* in Sept 2026, signalling convergence of legal-AI and guardrails).
-- **Open patterns:** Graphiti (temporal KG behind Zep); the "router not rebuild" pattern from a real GraphRAG PoC; Braintrust/LangSmith eval-as-CI; the tagged regression-suite-as-deliverable lesson.
+- **Harvey / Legora / Robin AI** (legal-AI) — adjacent market proving LLM legal reasoning + HITL at enterprise scale (Harvey *acquired NeMo Guardrails* in Sept 2026, signalling convergence of legal-AI and guardrails).
+- **Open patterns:** Graphiti (temporal KG behind Zep); the "router not rebuild" pattern from a real GraphRAG PoC; Ragas/Langfuse eval-as-CI; the tagged regression-suite-as-deliverable lesson.
 
 **Top 3 engineering risks + mitigations:**
 
@@ -408,10 +408,10 @@ These are the non-negotiables that turn the above from "impressive demo" into "s
 - **Durable execution:** Temporal "AI agent gateway with Temporal Nexus"; Temporal "Agent Harness"; Temporal "Build durable AI agents with Pydantic AI and Temporal"; AWS "Responsible AI for agentic AI" (17 Nov 2026).
 - **RAG/GraphRAG:** GraphRAG-Bench / Han et al. / Microsoft Research "Evolution of GraphRAG" (17 Nov 2026); Tony Tong GraphRAG-vs-hybrid case study (26 Oct 2026); NovCog Graph-RAG-vs-Vector-RAG (May 2026); Conceptualise "GraphRAG vs RAG vs Agentic Retrieval" (15 Nov 2026).
 - **Structured output / inference:** vLLM structured-outputs & tool-calling docs; "Constraint Tax in Open-Weight LLMs" (arXiv 2606.25605, Jun 2026); Ubicloud vLLM constrained-decoding case (Oct 2026).
-- **Vector DBs:** Lamplit Labs pgvector-vs-Qdrant (8 Oct 2026); Vadim Alakhverdov Pinecone/Turbopuffer/pgvector (May 2026); arXiv vector-DB empirical evaluation (Aug 2026).
-- **Memory:** Databricks "Agent memory framework vs database" (2 Nov 2026); Helm7 "Best Agent Memory Frameworks 2026"; Mem0 vs Letta comparisons.
-- **Guardrails:** "NeMo Guardrails vs Guardrails AI vs Llama Guard 4" (Oct 2026); NVIDIA NeMo Guardrails docs; Promptise production-guardrails guide.
-- **Observability/eval:** Arize "7 Best LLM Evaluation Platforms 2026"; TrueFoundry "Best LLM & Agent Evaluation Platforms" (6 Nov 2026); LangSmith vs Arize (10 Sep 2026).
+- **Vector DBs:** Lamplit Labs pgvector-vs-Qdrant (8 Oct 2026); Vadim Alakhverdov Qdrant/Turbopuffer/pgvector (May 2026); arXiv vector-DB empirical evaluation (Aug 2026).
+- **Memory:** Iceberg "Agent memory framework vs database" (2 Nov 2026); Helm7 "Best Agent Memory Frameworks 2026"; Mem0 vs Letta comparisons.
+- **Guardrails:** "NeMo Guardrails vs NeMo Guardrails vs Llama Guard 4" (Oct 2026); NVIDIA NeMo Guardrails docs; Promptise production-guardrails guide.
+- **Observability/eval:** Arize Phoenix "7 Best LLM Evaluation Platforms 2026"; TrueFoundry "Best LLM & Agent Evaluation Platforms" (6 Nov 2026); Langfuse vs Arize Phoenix (10 Sep 2026).
 - **FinTech precedents:** Flagright ($12.5M, Jun 2026); Marble (€6.5M, Sep 2026); Refute AI ($1.3M, Jun 2026); RiskFront ($3.3M, Jan 2026); VisionX AEGIS/TraceX (20 Nov 2026); Transvision STAR.
 
 ---
