@@ -8,8 +8,28 @@ delegate to a served model instead of rules. Offline and deterministic.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Protocol
 
 from .training import LogisticModel, ModelRegistry, TrainExample, train_fraud_model
+
+
+class FeatureStore(Protocol):
+    """Minimal online feature store the serving layer reads from."""
+
+    def entity_features(self, entity: str) -> dict[str, float]: ...
+
+
+@dataclass
+class InMemoryFeatureStore:
+    """Offline feature store (swap for Feast/Postgres)."""
+
+    _data: dict[str, dict[str, float]] = field(default_factory=dict)
+
+    def set(self, entity: str, feature: str, value: float) -> None:
+        self._data.setdefault(entity, {})[feature] = value
+
+    def entity_features(self, entity: str) -> dict[str, float]:
+        return dict(self._data.get(entity, {}))
 
 
 @dataclass
@@ -52,6 +72,17 @@ class ModelServer:
 
     def names(self) -> list[str]:
         return sorted(self._served)
+
+    def predict_entity(
+        self, name: str, store: FeatureStore, entity: str, features: list[str]
+    ) -> float:
+        """Registry -> serving: pull the entity's features and score with the model."""
+        served = self._served.get(name)
+        if served is None:
+            raise KeyError(f"no served model: {name}")
+        online = store.entity_features(entity)
+        vector = {feature: online.get(feature, 0.0) for feature in features}
+        return served.predict(vector)
 
 
 def default_fraud_server() -> ModelServer:

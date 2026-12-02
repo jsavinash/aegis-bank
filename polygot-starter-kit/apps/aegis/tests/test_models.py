@@ -46,3 +46,31 @@ def test_models_api() -> None:
         json={"name": "m2", "examples": [{"features": {"x": 1.0}, "label": 1.0}]},
     )
     assert r.status_code == 201 and r.json()["version"] == 1
+
+
+def test_registry_to_serving_uses_feature_store() -> None:
+    from aegis.ai.serving import InMemoryFeatureStore
+
+    server = default_fraud_server()
+    store = InMemoryFeatureStore()
+    store.set("c1", "velocity_1h", 1.0)
+    store.set("c1", "merchant_risk", 0.9)
+    score = server.predict_entity("fraud", store, "c1", ["velocity_1h", "merchant_risk"])
+    assert 0.0 <= score <= 1.0
+
+
+def test_models_serve_endpoint() -> None:
+    c.post(
+        "/models/features",
+        json={"entity": "c2", "features": {"velocity_1h": 1.0, "merchant_risk": 0.9}},
+    )
+    r = c.post(
+        "/models/serve",
+        json={"name": "fraud", "entity": "c2", "features": ["velocity_1h", "merchant_risk"]},
+    )
+    assert r.status_code == 200
+    assert 0.0 <= r.json()["score"] <= 1.0
+    assert (
+        c.post("/models/serve", json={"name": "nope", "entity": "c2", "features": []}).status_code
+        == 404
+    )
