@@ -1,10 +1,10 @@
 # Missing Pieces — Aegis Bank (Docs vs Code Gap)
 
-**Status:** 🟡 **PARTIAL** — implemented & tested offline (✅). Production backends are swap points (not provisioned); Java tests are unverified (no JDK). See per-item status.
+**Status:** 🟡 **PARTIAL** — implemented & tested offline (✅). Production backends are swap points (not provisioned); Java `payments` tests pass (JDK 21). See per-item status.
 
 **Version:** 1.0 · **Date:** 02 Dec 2026 · **Purpose:** the definitive list of what is still missing to take Aegis from an AI-scaffolded repo to a production bank.
 
-**One-line summary:** the AI plane is implemented end-to-end as **offline stand-ins** (LangGraph/Temporal/Qdrant/Neo4j/vLLM/Keycloak/OPA/Vault/Fineract/Kafka/Iceberg are swap points, not running services). 144 Python + 12 TS tests pass; Java tests are authored but **not executed** (no JDK). **Not production-complete.**
+**One-line summary:** the AI plane is implemented end-to-end as **offline stand-ins** (LangGraph/Temporal/Qdrant/Neo4j/vLLM/Keycloak/OPA/Vault/Fineract/Kafka/Iceberg are swap points, not running services). 144 Python + 12 TS tests pass and Java `payments` tests pass (JDK 21). **Not production-complete.**
 
 Severity: **P0** = blocking/safety-critical · **P1** = required for production · **P2** = scale/hardening.
 
@@ -66,7 +66,7 @@ Severity: **P0** = blocking/safety-critical · **P1** = required for production 
 ## 8. Domain microservices (27) — P1
 | Missing | Evidence |
 |---|---|
-| 🟡 **Real domain logic + persistence + inter-service contracts (payments)** — PARTIAL (offline stand-in) | `payments`: state machine/idempotency/locking + `PaymentRepository` port with `InMemoryPaymentRepository` (default) and `JdbcPaymentRepository` (Postgres swap) + `DomainEvent`/`EventBus` publishing `payment.*` + AsyncAPI contract (`libs/contracts/asyncapi.yaml`) + `PaymentEventsTest` (Java runtime unavailable here; tests authored). Remaining 26 follow `docs/SERVICE_TEMPLATE.md` |
+| ✅ **Real domain logic + persistence + inter-service contracts (payments)** — DONE (verified) | `payments`: state machine/idempotency/locking + `PaymentRepository` port with `InMemoryPaymentRepository` (default) + `JdbcPaymentRepository` (Postgres swap) + `DomainEvent`/`EventBus` publishing `payment.*` + AsyncAPI contract (`libs/contracts/asyncapi.yaml`); `./gradlew -p apps/micro-services payments:test` **BUILD SUCCESSFUL** (JDK 21). Remaining 26 follow `docs/SERVICE_TEMPLATE.md` |
 
 ## 9. Channels / BFF / UX — P2
 | Missing | Evidence |
@@ -148,4 +148,4 @@ Severity: **P0** = blocking/safety-critical · **P1** = required for production 
 
 **Implemented & verified offline (✅):** 144 Python + 12 TypeScript tests pass; ruff/mypy clean. These items have real, tested logic with offline-safe defaults.
 
-**Still partial / not production-complete (🟡):** production backends are swap points and are **not provisioned** (Kafka, Qdrant, Neo4j, vLLM/Ollama, Keycloak/Ory, OPA, Vault, Fineract, Postgres/Temporal, Langfuse/Ragas, Iceberg/ClickHouse). The Java `payments` tests are **unverified** (no JDK).
+**Still partial / not production-complete (🟡):** production backends are swap points and are **not provisioned** (Kafka, Qdrant, Neo4j, vLLM/Ollama, Keycloak/Ory, OPA, Vault, Fineract, Postgres/Temporal, Langfuse/Ragas, Iceberg/ClickHouse). The Java `payments` tests pass (`./gradlew payments:test`, JDK 21).
