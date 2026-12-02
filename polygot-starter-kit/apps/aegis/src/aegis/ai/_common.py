@@ -43,3 +43,20 @@ def weighted(signals: dict[str, Any], weights: dict[str, float]) -> float:
     for key, weight in weights.items():
         total += weight * clamp(num(signals, key))
     return clamp(total)
+
+
+def breakdown(signals: dict[str, Any], weights: dict[str, float]) -> tuple[float, dict[str, float]]:
+    """Return (clamped total, per-signal contribution) for explainable scoring."""
+    contributions: dict[str, float] = {}
+    total = 0.0
+    for key, weight in weights.items():
+        contribution = weight * clamp(num(signals, key))
+        contributions[key] = round(contribution, 4)
+        total += contribution
+    return clamp(total), contributions
+
+
+def top_reasons(contributions: dict[str, float], limit: int = 3) -> list[str]:
+    """Return the highest-contributing signal names as human-readable reasons."""
+    ordered = sorted(contributions.items(), key=lambda kv: -kv[1])
+    return [k for k, v in ordered if v > 0][:limit]
