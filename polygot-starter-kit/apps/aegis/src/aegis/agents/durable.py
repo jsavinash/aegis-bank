@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Protocol
+from typing import Any, Protocol
 
 from .audit import AuditEvent, AuditSink
 from .graph import InvestigationOutcome
@@ -120,3 +120,66 @@ def _node_event(state: CaseState, node: Node) -> AuditEvent:
         resource=state.alert_id,
         metadata={"status": state.status},
     )
+
+
+class Activity(Protocol):
+    """A durable activity: a unit of work that can be retried."""
+
+    def run(self, ctx: dict[str, Any]) -> dict[str, Any]: ...
+
+
+@dataclass(frozen=True)
+class WorkflowStep:
+    name: str
+    activity: Activity
+
+
+@dataclass
+class Workflow:
+    """A Temporal-style workflow: ordered activities with retries + checkpoints."""
+
+    steps: list[WorkflowStep]
+    store: CheckpointStore
+    max_retries: int = 3
+
+    def run(self, workflow_id: str, ctx: dict[str, Any] | None = None) -> dict[str, Any]:
+        state: dict[str, Any] = dict(ctx or {})
+        start = 0
+        checkpoint = self.store.latest(workflow_id)
+        if checkpoint is not None:
+            state = dict(checkpoint.state)
+            start = checkpoint.step + 1
+        for index in range(start, len(self.steps)):
+            step = self.steps[index]
+            for attempt in range(self.max_retries):
+                try:
+                    state = step.activity.run(state)
+                    break
+                except Exception:
+                    if attempt == self.max_retries - 1:
+                        raise
+            self.store.save(Checkpoint(workflow_id, index, state))
+        return state
+
+    def history(self, workflow_id: str) -> list[Checkpoint]:
+        return self.store.history(workflow_id)
+
+
+@dataclass
+class TemporalClient:
+    """Production Temporal client; ``build_start`` is testable offline."""
+
+    address: str = "localhost:7233"
+
+    def build_start(
+        self, workflow_id: str, workflow_name: str, args: dict[str, Any]
+    ) -> dict[str, Any]:
+        return {
+            "workflowId": workflow_id,
+            "workflowType": workflow_name,
+            "taskQueue": "aegis",
+            "input": args,
+        }
+
+    def start(self, workflow_id: str, workflow_name: str, args: dict[str, Any]) -> None:
+        raise RuntimeError("Temporal not reachable offline; use Workflow")

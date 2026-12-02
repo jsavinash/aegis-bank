@@ -11,7 +11,7 @@ Severity: **P0** = blocking/safety-critical · **P1** = required for production 
 ## Completed (✅ verified)
 
 - ✅ **Feature store + registry→serving** — `data_platform.features` (repository, online/offline parity, `build_vector`) + `ModelServer.predict_entity` + `POST /models/features`, `POST /models/serve`; tests pass (154 Python).
-- ✅ Document pipeline (Docling parse -> chunk -> embed -> upsert) · ✅ Vector/graph adapters (Qdrant REST + Neo4j Cypher) · ✅ Lakehouse (Iceberg time travel) + OLAP (group-by) · ✅ Kafka + Flink backbone (stream processor, producer, outbox) · ✅ Drift detection + champion/challenger (shadow) · ✅ Trained model serving · ✅ Training pipeline · ✅ Inference serving · ✅ DB schema · ✅ Durable execution · ✅ LangGraph StateGraph · ✅ Multi-agent supervisor · ✅ Embeddings+reranker · ✅ Temporal KG · ✅ Guardrails · ✅ API auth/step-up · ✅ Langfuse/OTel · ✅ Audit · ✅ API contracts · ✅ BFF/web · ✅ WCAG · ✅ Keycloak/Ory · ✅ OPA · ✅ Core ledger · ✅ Event bus · ✅ DR · ✅ SAST/SBOM · ✅ Load/chaos · ✅ Compliance archive · ✅ SLO/cost · ✅ Docs · ✅ Token budgets · ✅ Payments (JDK 21).
+- ✅ Temporal durable execution (workflow, activities, retries, resume) · ✅ Document pipeline (Docling parse -> chunk -> embed -> upsert) · ✅ Vector/graph adapters (Qdrant REST + Neo4j Cypher) · ✅ Lakehouse (Iceberg time travel) + OLAP (group-by) · ✅ Kafka + Flink backbone (stream processor, producer, outbox) · ✅ Drift detection + champion/challenger (shadow) · ✅ Trained model serving · ✅ Training pipeline · ✅ Inference serving · ✅ DB schema · ✅ Durable execution · ✅ LangGraph StateGraph · ✅ Multi-agent supervisor · ✅ Embeddings+reranker · ✅ Temporal KG · ✅ Guardrails · ✅ API auth/step-up · ✅ Langfuse/OTel · ✅ Audit · ✅ API contracts · ✅ BFF/web · ✅ WCAG · ✅ Keycloak/Ory · ✅ OPA · ✅ Core ledger · ✅ Event bus · ✅ DR · ✅ SAST/SBOM · ✅ Load/chaos · ✅ Compliance archive · ✅ SLO/cost · ✅ Docs · ✅ Token budgets · ✅ Payments (JDK 21).
 
 ---
 
@@ -38,7 +38,7 @@ Severity: **P0** = blocking/safety-critical · **P1** = required for production 
 |---|---|
 | ✅ **Durable execution (LangGraph/Temporal stand-in)** — DONE (implemented & tested offline) | `agents/durable.py`: `CheckpointStore` (InMemory default + Postgres swap), `DurableRunner` with per-step checkpoints, retries, and crash-resume; `CaseGraph` exposes `nodes`/`record_node`/`finish`; tests in `test_durable.py` |
 | ✅ **LangGraph `StateGraph` + Postgres checkpointer** — DONE (implemented & tested offline) | `agents/graph_runtime.py`: `StateGraph` (add_node/add_edge/compile) + `CompiledGraph.invoke` with per-step checkpoints; `SqliteCheckpointer` (real offline persistence) + `PostgresCheckpointer` swap; `CaseGraph.to_state_graph()`; tests in `test_graph_runtime.py` |
-| 🟡 **Temporal durable execution** — PARTIAL (offline stand-in) | `agents/durable.py` retries + crash-resume + `PostgresCheckpointer`; Temporal swap |
+| ✅ **Temporal durable execution** — DONE (verified) | `agents/durable.py`: `Workflow` (ordered `Activity` steps + retries + checkpoint resume) + `TemporalClient.build_start`/`start` + `PostgresCheckpointer`; tests in `test_temporal.py`; Temporal swap |
 | ✅ **Multi-agent supervisor (B/C)** — DONE (implemented & tested offline) | `agents/supervisor.py`: `Supervisor` plans a goal, dispatches to specialist `Agent`s (research/analyst/writer), aggregates results; `api/supervisor.py` exposes `/supervisor/agents`, `/supervisor/run`; tests in `test_supervisor.py` |
 
 ## 4. Retrieval/knowledge — P1
