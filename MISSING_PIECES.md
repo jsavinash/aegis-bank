@@ -120,7 +120,7 @@ Severity: **P0** = blocking/safety-critical · **P1** = required for production 
 |---|---|
 | ✅ **Token/GPU cost controls** — DONE (implemented & tested offline) | `ai/budget.py`: `TokenBudget` (hard limit, fail-closed `BudgetExceeded`); `RouterLLM(budget=...)` charges each completion; test in `test_inference.py` |
 | ✅ **Chargeback + SLO** — DONE (implemented & tested offline) | `ai/slo.CostAccount` + `SloTracker` + `/ops/slo`, `/ops/cost` |
-| 🟡 **Governance docs** — PARTIAL (offline stand-in) | `docs/MODEL_CARDS.md`, `docs/THREAT_MODEL.md`, `docs/DR_RUNBOOK.md`; RACI/incident process documented |
+| ✅ **Ownership/RACI, model-risk governance, AI incident process** — DONE | `.github/CODEOWNERS` + `docs/RACI.md` + `docs/MODEL_RISK_GOVERNANCE.md` + `docs/AI_INCIDENT_PROCESS.md` |
 
 ---
 

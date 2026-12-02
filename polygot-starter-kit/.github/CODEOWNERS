@@ -1,1 +1,14 @@
-* @aegis/main
+# Path ownership (RACI: see docs/RACI.md)
+* @aegis/ai-lead
+/apps/aegis/ @aegis/ai-lead
+/apps/aegis/src/aegis/agents/ @aegis/ai-lead
+/apps/aegis/src/aegis/ai/ @aegis/ai-lead
+/apps/aegis-mcp/ @aegis/ai-lead
+/apps/data-platform/ @aegis/data-eng
+/db/ @aegis/data-eng
+/apps/micro-services/ @aegis/platform
+/platforms/ @aegis/platform
+/infra/ @aegis/platform
+/.github/ @aegis/platform
+/libs/contracts/ @aegis/ai-lead
+/docs/ @aegis/ai-lead
