@@ -4,7 +4,7 @@
 
 **Version:** 1.0 · **Date:** 02 Dec 2026 · **Purpose:** the definitive list of what is still missing to take Aegis from an AI-scaffolded repo to a production bank.
 
-**One-line summary:** the AI plane is implemented end-to-end as **offline stand-ins** (LangGraph/Temporal/Qdrant/Neo4j/vLLM/Keycloak/OPA/Vault/Fineract/Kafka/Iceberg are swap points, not running services). 144 Python + 12 TS tests pass and Java `payments` tests pass (JDK 21). **Not production-complete.**
+**One-line summary:** the AI plane is implemented end-to-end as **offline stand-ins** (LangGraph/Temporal/Qdrant/Neo4j/vLLM/Keycloak/OPA/Vault/Fineract/Kafka/Iceberg are swap points, not running services). 148 Python + 12 TS tests pass and Java `payments` tests pass (JDK 21). **Not production-complete.**
 
 Severity: **P0** = blocking/safety-critical · **P1** = required for production · **P2** = scale/hardening.
 
@@ -15,7 +15,7 @@ Severity: **P0** = blocking/safety-critical · **P1** = required for production 
 |---|---|
 | ✅ **Trained model serving** — DONE (implemented & tested offline) | `ai/serving.py`: `ModelServer` trains/versions/serves real `LogisticModel`s (default fraud model pre-trained); `ModelScorer(served=...)` uses the served model; `api/models.py` exposes `/models`, `/models/train`, `/models/predict`; tests in `test_models.py` |
 | ✅ **Inference serving (Ollama/vLLM/LiteLLM)** — DONE (implemented & tested offline) | `ai/inference.py`: real HTTP clients (`/api/generate`, `/v1/completions`, `/v1/chat/completions`) + `RouterLLM` + `complete_json`; `MockLLM` offline default; tests use a local stub server (`test_inference.py`) |
-| 🟡 **Training pipeline (trainer + registry)** — PARTIAL (offline stand-in) | `ai/training.py` real deterministic trainer + `ModelRegistry` (MLflow stand-in); PyTorch/HF/Unsloth + GPU is the swap |
+| ✅ **Training pipeline (trainer + registry)** — DONE (verified) | `ai/pipeline.py`: deterministic train/test split -> `LogisticModel.fit` -> `ai/metrics.py` (accuracy/precision/recall/F1) -> `ModelRegistry` versioning; tests in `test_training_pipeline.py`; PyTorch/HF + GPU is the swap |
 | 🟡 **Feature store + registry→serving** — PARTIAL (offline stand-in) | `data_platform.FeatureStore` (online/offline parity) + `feature_values` table + `ModelServer` serving; Feast swap |
 | 🟡 **Drift/SLO + champion-challenger** — PARTIAL (offline stand-in) | `ai/slo.py` SLO tracker + `ModelRegistry` versioning (champion/challenger via versions) + eval gate; Ragas swap |
 
