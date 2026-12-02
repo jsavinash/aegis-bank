@@ -1,3 +1,66 @@
 asyncapi: 3.0.0
-info: { title: Aegis Events, version: 0.1.0 }
-channels: {}
+info:
+  title: Aegis Events
+  version: 0.2.0
+  description: Inter-service domain events (Kafka backbone).
+channels:
+  payment.initiated:
+    messages:
+      PaymentInitiated:
+        payload:
+          type: object
+          required: [type, aggregateId, status]
+          properties:
+            type: { type: string, const: payment.initiated }
+            aggregateId: { type: string }
+            status: { type: string, const: PENDING }
+  payment.processing:
+    messages:
+      PaymentProcessing:
+        payload:
+          type: object
+          required: [type, aggregateId, status]
+          properties:
+            type: { type: string, const: payment.processing }
+            aggregateId: { type: string }
+            status: { type: string, const: PROCESSING }
+  payment.completed:
+    messages:
+      PaymentCompleted:
+        payload:
+          type: object
+          required: [type, aggregateId, status]
+          properties:
+            type: { type: string, const: payment.completed }
+            aggregateId: { type: string }
+            status: { type: string, const: COMPLETED }
+  payment.failed:
+    messages:
+      PaymentFailed:
+        payload:
+          type: object
+          required: [type, aggregateId, status]
+          properties:
+            type: { type: string, const: payment.failed }
+            aggregateId: { type: string }
+            status: { type: string, const: FAILED }
+  payment.cancelled:
+    messages:
+      PaymentCancelled:
+        payload:
+          type: object
+          required: [type, aggregateId, status]
+          properties:
+            type: { type: string, const: payment.cancelled }
+            aggregateId: { type: string }
+            status: { type: string, const: CANCELLED }
+  payment.recalled:
+    messages:
+      PaymentRecalled:
+        payload:
+          type: object
+          required: [type, aggregateId, status]
+          properties:
+            type: { type: string, const: payment.recalled }
+            aggregateId: { type: string }
+            status: { type: string, const: RECALLED }

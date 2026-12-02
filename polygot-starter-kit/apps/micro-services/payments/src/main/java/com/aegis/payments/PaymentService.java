@@ -8,6 +8,8 @@ import com.aegis.payments.domain.PaymentType;
 import com.aegis.payments.error.PaymentNotFound;
 import com.aegis.payments.events.EventBus;
 import com.aegis.payments.events.InMemoryEventBus;
+import com.aegis.payments.persistence.InMemoryPaymentRepository;
+import com.aegis.payments.persistence.PaymentRepository;
 import com.aegis.payments.web.PaymentView;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,17 +30,26 @@ import org.springframework.stereotype.Service;
 @Service
 public class PaymentService {
 
-  private final Map<UUID, Payment> store = new ConcurrentHashMap<>();
+  private final PaymentRepository repository;
   private final Map<String, UUID> idempotency = new ConcurrentHashMap<>();
   private final Map<UUID, ReentrantLock> locks = new ConcurrentHashMap<>();
   private final Map<String, ReentrantLock> keyLocks = new ConcurrentHashMap<>();
   private final EventBus bus;
 
   public PaymentService() {
-    this(new InMemoryEventBus());
+    this(new InMemoryPaymentRepository(), new InMemoryEventBus());
+  }
+
+  public PaymentService(PaymentRepository repository) {
+    this(repository, new InMemoryEventBus());
   }
 
   public PaymentService(EventBus bus) {
+    this(new InMemoryPaymentRepository(), bus);
+  }
+
+  public PaymentService(PaymentRepository repository, EventBus bus) {
+    this.repository = repository;
     this.bus = bus;
   }
 
@@ -49,7 +60,7 @@ public class PaymentService {
     try {
       UUID existing = idempotency.get(req.idempotencyKey());
       if (existing != null) {
-        return PaymentView.from(store.get(existing));
+        return PaymentView.from(repository.findById(existing).orElseThrow(() -> new PaymentNotFound(existing)));
       }
       Payment p =
           new Payment(
@@ -59,7 +70,7 @@ public class PaymentService {
               req.toAccount(),
               Money.of(req.amount(), req.currency()),
               parseType(req.type()));
-      store.put(p.id(), p);
+      repository.save(p);
       idempotency.putIfAbsent(req.idempotencyKey(), p.id());
       bus.publish(
           DomainEvent.of(
@@ -75,8 +86,8 @@ public class PaymentService {
   }
 
   public List<PaymentView> list() {
-    List<PaymentView> out = new ArrayList<>(store.size());
-    for (Payment p : store.values()) {
+    List<PaymentView> out = new ArrayList<>(repository.findAll().size());
+    for (Payment p : repository.findAll()) {
       out.add(PaymentView.from(p));
     }
     return out;
@@ -120,7 +131,7 @@ public class PaymentService {
   }
 
   private Payment require(UUID id) {
-    Payment p = store.get(id);
+    Payment p = repository.findById(id).orElse(null);
     if (p == null) {
       throw new PaymentNotFound(id);
     }

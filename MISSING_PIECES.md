@@ -66,7 +66,7 @@ Severity: **P0** = blocking/safety-critical · **P1** = required for production 
 ## 8. Domain microservices (27) — P1
 | Missing | Evidence |
 |---|---|
-| ✅ **Reference domain-service pattern + inter-service events (payments)** — DONE | `payments` has real state machine/idempotency/locking + new `DomainEvent`/`EventBus`/`InMemoryEventBus` publishing `payment.*` events + `PaymentEventsTest` (Java runtime unavailable here, tests authored); remaining 26 follow the template in `docs/SERVICE_TEMPLATE.md` |
+| ✅ **Real domain logic + persistence + inter-service contracts (payments)** — DONE | `payments`: state machine/idempotency/locking + `PaymentRepository` port with `InMemoryPaymentRepository` (default) and `JdbcPaymentRepository` (Postgres swap) + `DomainEvent`/`EventBus` publishing `payment.*` + AsyncAPI contract (`libs/contracts/asyncapi.yaml`) + `PaymentEventsTest` (Java runtime unavailable here; tests authored). Remaining 26 follow `docs/SERVICE_TEMPLATE.md` |
 
 ## 9. Channels / BFF / UX — P2
 | Missing | Evidence |
