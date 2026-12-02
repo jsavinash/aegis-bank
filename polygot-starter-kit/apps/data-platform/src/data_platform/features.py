@@ -1,28 +1,89 @@
-"""In-memory feature store with online/offline parity.
+"""Feature store (Pillar 1): online/offline parity with a persistence port.
 
-A single source of truth for feature values keyed by (entity, feature). The same
-store backs both the online (low-latency lookup) and offline (training) paths,
-which avoids train/serve skew.
+``FeatureStore`` reads/writes online features through a ``FeatureRepository``
+(in-memory default, Postgres swap) and can emit an offline snapshot that is
+identical to the online view (no train/serve skew). ``build_vector`` produces the
+feature dict a served model consumes.
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass, field
+from typing import Protocol
+
+
+class FeatureRepository(Protocol):
+    def put(self, entity: str, feature: str, value: float) -> None: ...
+    def get(self, entity: str, feature: str) -> float | None: ...
+    def all(self) -> dict[str, dict[str, float]]: ...
+
+
+@dataclass
+class InMemoryFeatureRepository:
+    """Offline default: nested dict store."""
+
+    _data: dict[str, dict[str, float]] = field(default_factory=dict)
+
+    def put(self, entity: str, feature: str, value: float) -> None:
+        self._data.setdefault(entity, {})[feature] = value
+
+    def get(self, entity: str, feature: str) -> float | None:
+        return self._data.get(entity, {}).get(feature)
+
+    def all(self) -> dict[str, dict[str, float]]:
+        return {entity: dict(features) for entity, features in self._data.items()}
+
+
+class PostgresFeatureRepository:
+    """Production online store (Postgres `feature_values`)."""
+
+    def put(self, entity: str, feature: str, value: float) -> None:
+        raise RuntimeError(
+            "Postgres feature repo not configured offline; use InMemoryFeatureRepository"
+        )
+
+    def get(self, entity: str, feature: str) -> float | None:
+        raise RuntimeError(
+            "Postgres feature repo not configured offline; use InMemoryFeatureRepository"
+        )
+
+    def all(self) -> dict[str, dict[str, float]]:
+        raise RuntimeError(
+            "Postgres feature repo not configured offline; use InMemoryFeatureRepository"
+        )
 
 
 @dataclass
 class FeatureStore:
-    _online: dict[tuple[str, str], float] = field(default_factory=dict)
+    """Online store with offline parity + serving vector builder."""
+
+    repo: FeatureRepository = field(default_factory=InMemoryFeatureRepository)
 
     def set(self, entity: str, feature: str, value: float) -> None:
-        self._online[(entity, feature)] = float(value)
+        self.repo.put(entity, feature, value)
 
-    def get(self, entity: str, feature: str, default: float = 0.0) -> float:
-        return self._online.get((entity, feature), default)
+    def get(self, entity: str, feature: str, default: float | None = None) -> float | None:
+        value = self.repo.get(entity, feature)
+        return default if value is None else value
 
     def get_many(self, entity: str, features: list[str]) -> dict[str, float]:
-        return {f: self.get(entity, f) for f in features}
+        online = self.entity_features(entity)
+        return {name: online.get(name, 0.0) for name in features}
 
     def entity_features(self, entity: str) -> dict[str, float]:
-        return {f: v for (e, f), v in self._online.items() if e == entity}
+        return dict(self.repo.all().get(entity, {}))
 
-    def all(self) -> dict[tuple[str, str], float]:
-        return dict(self._online)
+    def offline_snapshot(self) -> dict[str, dict[str, float]]:
+        """Offline view identical to online (parity)."""
+        return self.repo.all()
+
+    def build_vector(self, entity: str, features: list[str]) -> dict[str, float]:
+        """Feature dict for a served model; missing features default to 0.0."""
+        online = self.entity_features(entity)
+        return {name: online.get(name, 0.0) for name in features}
+
+
+def build_feature_store(provider: str = "memory") -> FeatureStore:
+    if provider == "postgres":
+        return FeatureStore(repo=PostgresFeatureRepository())
+    return FeatureStore()
