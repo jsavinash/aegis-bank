@@ -122,3 +122,29 @@ class CaseGraph:
     def checkpoints(self, alert_id: str) -> list[CaseState]:
         """Return the checkpoint trail for a run (time-travel stand-in)."""
         return list(self._checkpoints.get(alert_id, []))
+
+    def to_state_graph(self, checkpointer: object = None) -> object:
+        """Compile this graph into a LangGraph-style ``StateGraph`` runtime."""
+        from .graph_runtime import StateGraph
+
+        builder = StateGraph()
+        for index, node in enumerate(self._nodes):
+            builder.add_node(f"step{index}", node.run)
+            if index > 0:
+                builder.add_edge(f"step{index - 1}", f"step{index}")
+
+        def _finalize(state: CaseState) -> CaseState:
+            state.status = "pending_review"
+            state.requires_approval = True
+            state.log("graph.paused reason=approval_gate")
+            return state
+
+        last = f"step{len(self._nodes) - 1}"
+        builder.add_node("finalize", _finalize)
+        builder.add_edge(last, "finalize")
+        builder.set_entry("step0")
+        return builder.compile(
+            checkpointer=checkpointer,  # type: ignore[arg-type]
+            dump=lambda state: state.model_dump(),
+            load=lambda data: CaseState.model_validate(data),
+        )

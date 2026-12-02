@@ -15,6 +15,7 @@ from ..agents.state import CaseState
 from ..agents.store import InvestigationStore
 from ..security import require_roles
 from ..security.idempotency import idempotent
+from ..security.stepup import require_step_up
 
 router = APIRouter(prefix="/investigation", tags=["investigation"])
 graph = CaseGraph()
@@ -68,7 +69,10 @@ def get(alert_id: str) -> dict[str, object]:
     return _view(state)
 
 
-@router.post("/{alert_id}/approve", dependencies=[Depends(require_roles("supervisor"))])
+@router.post(
+    "/{alert_id}/approve",
+    dependencies=[Depends(require_roles("supervisor")), Depends(require_step_up)],
+)
 def approve(alert_id: str) -> dict[str, object]:
     state = store.get(alert_id)
     if state is None:

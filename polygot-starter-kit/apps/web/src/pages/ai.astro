@@ -1,0 +1,40 @@
+---
+// Accessible AI console (WCAG 2.2 AA): landmarks, labels, aria-live, focus states.
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aegis AI Console</title>
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <header>
+      <h1>Aegis AI Console</h1>
+    </header>
+    <main id="main">
+      <section aria-labelledby="investigate-heading">
+        <h2 id="investigate-heading">Start an investigation</h2>
+        <form id="investigate-form" method="post" action="/investigation/start">
+          <label for="alert-id">Alert ID</label>
+          <input id="alert-id" name="alert_id" type="text" required aria-describedby="alert-help" />
+          <p id="alert-help" class="help">The alert reference to investigate.</p>
+          <label for="customer-id">Customer ID</label>
+          <input id="customer-id" name="customer_id" type="text" required />
+          <button type="submit">Investigate</button>
+        </form>
+      </section>
+      <section aria-labelledby="result-heading">
+        <h2 id="result-heading">Result</h2>
+        <p id="result" role="status" aria-live="polite">No investigation yet.</p>
+      </section>
+    </main>
+    <style>
+      .skip-link { position: absolute; left: -999px; }
+      .skip-link:focus { left: 0; }
+      label { display: block; margin-top: 0.5rem; font-weight: 600; }
+      .help { color: #555; font-size: 0.9rem; }
+      button { margin-top: 1rem; }
+    </style>
+  </body>
+</html>

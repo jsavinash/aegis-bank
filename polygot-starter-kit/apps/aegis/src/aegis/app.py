@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from .ai import router as ai_router
-from .api import aml, cases, core, fraud, investigation, kyc, models, supervisor
+from .api import aml, cases, core, fraud, investigation, kyc, models, ops, supervisor
 from .security import require_principal
 from .settings import settings
 
@@ -31,6 +31,7 @@ def create_app() -> FastAPI:
     app.include_router(core.router)
     app.include_router(models.router)
     app.include_router(supervisor.router)
+    app.include_router(ops.router)
     app.include_router(ai_router.router)
 
     @app.exception_handler(HTTPException)

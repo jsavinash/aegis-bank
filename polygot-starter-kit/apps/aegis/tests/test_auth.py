@@ -34,12 +34,18 @@ def test_role_gate_forbids_viewer(monkeypatch) -> None:
 def test_role_gate_allows_supervisor(monkeypatch) -> None:
     monkeypatch.setattr(settings, "auth_mode", "enforce")
     monkeypatch.setattr(settings, "auth_keys", '{"t": ["supervisor"]}')
-    r = c.post("/investigation/missing/approve", headers={"Authorization": "Bearer t"})
-    assert r.status_code == 404  # passed authz, failed on missing investigation
+    r = c.post(
+        "/investigation/missing/approve",
+        headers={"Authorization": "Bearer t", "x-step-up": "true"},
+    )
+    assert r.status_code == 404  # passed authz + step-up, failed on missing investigation
 
 
 def test_admin_bypasses_role_gate(monkeypatch) -> None:
     monkeypatch.setattr(settings, "auth_mode", "enforce")
     monkeypatch.setattr(settings, "auth_keys", '{"t": ["admin"]}')
-    r = c.post("/investigation/missing/approve", headers={"Authorization": "Bearer t"})
+    r = c.post(
+        "/investigation/missing/approve",
+        headers={"Authorization": "Bearer t", "x-step-up": "true"},
+    )
     assert r.status_code == 404

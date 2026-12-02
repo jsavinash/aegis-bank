@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Protocol
 
-from ..agents.retrieval import GraphStore, HybridRetriever
+from ..agents.retrieval import GraphStore, HybridRetriever, cosine
 from ..agents.state import EvidenceItem
 
 
@@ -40,15 +40,34 @@ class VectorStore(Protocol):
 
 @dataclass
 class InMemoryVectorStore:
-    """Trigram hybrid store (offline default)."""
+    """Trigram hybrid store (offline default) with optional embeddings + reranker."""
 
     _items: list[EvidenceItem] = field(default_factory=list)
+    embedder: object = None
+    reranker: object = None
 
     def upsert(self, item: EvidenceItem) -> None:
         self._items.append(item)
 
     def search(self, query: str, k: int = 3) -> list[EvidenceItem]:
-        return HybridRetriever(self._items).search(query, k)
+        if self.embedder is not None:
+            query_vector = self.embedder.encode(query)  # type: ignore[attr-defined]
+            scored: list[tuple[float, EvidenceItem]] = []
+            for item in self._items:
+                if item.superseded_on is not None:
+                    continue
+                vector = self.embedder.encode(item.snippet)  # type: ignore[attr-defined]
+                scored.append((cosine(query_vector, vector), item))
+            scored.sort(key=lambda t: -t[0])
+            items = [item for _, item in scored[:k]]
+        else:
+            items = HybridRetriever(self._items).search(query, k)
+        if self.reranker is not None and items:
+            docs = [(item.ref, item.snippet) for item in items]
+            ranked = self.reranker.rerank(query, docs)  # type: ignore[attr-defined]
+            order = {ref: index for index, (ref, _) in enumerate(ranked)}
+            items.sort(key=lambda item: order.get(item.ref, 0))
+        return items
 
 
 class QdrantVectorStore:

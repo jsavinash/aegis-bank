@@ -1,10 +1,13 @@
 package com.aegis.payments;
 
 import com.aegis.payments.command.InitiatePayment;
+import com.aegis.payments.domain.DomainEvent;
 import com.aegis.payments.domain.Money;
 import com.aegis.payments.domain.Payment;
 import com.aegis.payments.domain.PaymentType;
 import com.aegis.payments.error.PaymentNotFound;
+import com.aegis.payments.events.EventBus;
+import com.aegis.payments.events.InMemoryEventBus;
 import com.aegis.payments.web.PaymentView;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +32,15 @@ public class PaymentService {
   private final Map<String, UUID> idempotency = new ConcurrentHashMap<>();
   private final Map<UUID, ReentrantLock> locks = new ConcurrentHashMap<>();
   private final Map<String, ReentrantLock> keyLocks = new ConcurrentHashMap<>();
+  private final EventBus bus;
+
+  public PaymentService() {
+    this(new InMemoryEventBus());
+  }
+
+  public PaymentService(EventBus bus) {
+    this.bus = bus;
+  }
 
   public PaymentView initiate(InitiatePayment req) {
     ReentrantLock keyLock =
@@ -49,6 +61,9 @@ public class PaymentService {
               parseType(req.type()));
       store.put(p.id(), p);
       idempotency.putIfAbsent(req.idempotencyKey(), p.id());
+      bus.publish(
+          DomainEvent.of(
+              "payment.initiated", p.id().toString(), Map.of("status", p.status().name())));
       return PaymentView.from(p);
     } finally {
       keyLock.unlock();
@@ -93,6 +108,11 @@ public class PaymentService {
     try {
       Payment p = require(id);
       action.accept(p);
+      bus.publish(
+          DomainEvent.of(
+              "payment." + p.status().name().toLowerCase(),
+              id.toString(),
+              Map.of("status", p.status().name())));
       return PaymentView.from(p);
     } finally {
       lock.unlock();
