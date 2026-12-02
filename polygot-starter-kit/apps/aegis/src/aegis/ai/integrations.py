@@ -8,6 +8,9 @@ imports its client, so the codebase is complete without provisioning services.
 
 from __future__ import annotations
 
+import json
+import urllib.error
+import urllib.request
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -160,11 +163,37 @@ class EnvSecretStore:
 
 
 class VaultSecretStore:
-    def __init__(self, addr: str = "http://localhost:8200") -> None:
-        self.addr = addr
+    """Production secrets (HashiCorp Vault KV v2 over HTTP)."""
+
+    def __init__(
+        self,
+        addr: str = "http://localhost:8200",
+        token: str = "",
+        mount: str = "secret",
+    ) -> None:
+        self.addr = addr.rstrip("/")
+        self.token = token
+        self.mount = mount
 
     def get(self, key: str) -> str:
-        raise RuntimeError("Vault not reachable offline; use EnvSecretStore")
+        request = urllib.request.Request(
+            f"{self.addr}/v1/{self.mount}/data/{key}",
+            headers={"X-Vault-Token": self.token},
+            method="GET",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=10.0) as response:  # noqa: S310
+                decoded: dict[str, object] = json.loads(response.read().decode("utf-8"))
+        except (urllib.error.URLError, TimeoutError) as exc:
+            raise RuntimeError(f"Vault not reachable at {self.addr}: {exc}") from exc
+        data = decoded.get("data", {})
+        if isinstance(data, dict):
+            inner = data.get("data", data)
+            if isinstance(inner, dict):
+                value = inner.get(key)
+                if value is not None:
+                    return str(value)
+        raise KeyError(f"secret not found: {key}")
 
 
 class KycDataProvider(Protocol):
