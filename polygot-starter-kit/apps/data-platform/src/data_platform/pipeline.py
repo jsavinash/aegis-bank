@@ -1,7 +1,7 @@
 """Data transform primitives: dedupe, aggregation, and windowed metrics."""
 
 from collections import defaultdict
-from typing import Iterable
+from collections.abc import Iterable
 
 
 def dedupe(items: Iterable, key) -> list:

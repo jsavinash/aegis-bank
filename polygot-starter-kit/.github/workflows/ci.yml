@@ -20,6 +20,7 @@ jobs:
       - run: uv run ruff check .
       - run: uv run mypy .
       - run: uv run pytest
+      - run: uv run python -m aegis.eval_gate
   java:
     runs-on: ubuntu-latest
     steps:

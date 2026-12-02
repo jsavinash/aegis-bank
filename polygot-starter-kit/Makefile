@@ -37,6 +37,9 @@ build: ## Build everything
 test-py: ## Python tests
 	uv run pytest
 
+eval: ## Run the AI eval gate (blocks on regression)
+	uv run python -m aegis.eval_gate
+
 test-ts: ## TypeScript tests
 	. .tools/env.sh 2>/dev/null || true; npx nx run-many -t test
 

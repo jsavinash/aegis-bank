@@ -13,14 +13,36 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from . import compliance, fraud, lending, markets, ops, payments, servicing, wealth
+from . import (
+    compliance,
+    fraud,
+    lending,
+    lexicon,
+    markets,
+    ops,
+    payments,
+    sentinel,
+    servicing,
+    wealth,
+)
 from ._common import Handler
 from .registry import FEATURES, feature_index
 
 router = APIRouter(prefix="/ai", tags=["ai"])
 
 _HANDLERS: dict[str, Handler] = {}
-for _module in (servicing, fraud, compliance, lending, wealth, payments, ops, markets):
+for _module in (
+    servicing,
+    fraud,
+    compliance,
+    lending,
+    wealth,
+    payments,
+    ops,
+    markets,
+    sentinel,
+    lexicon,
+):
     _HANDLERS.update(_module.HANDLERS)
 
 _INDEX = feature_index()

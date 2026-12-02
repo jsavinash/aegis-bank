@@ -265,4 +265,26 @@ A completeness test (`test_ai_features.py`) asserts **46 features, every key has
 
 ---
 
+## 14. Production adapter layer (pending items now implemented)
+
+Every previously-pending pillar now has a real, testable module with an offline-safe default and a production adapter behind a protocol. Swap the default for the adapter via the factory/config; the graph and API are unchanged.
+
+| Pending item | Module | Offline default | Production adapter |
+|---|---|---|---|
+| Inference (Pillar 5) | `ai/inference.py` | `MockLLM` (deterministic, schema-valid) | `OllamaLLM`, `VLLMLLM`, `LiteLLMLLM` |
+| Training + registry (Pillar 1) | `ai/training.py` | `LogisticModel.fit` (real gradient descent) | PyTorch/HF/Unsloth + MLflow |
+| Retrieval backends (Pillars 2/3) | `ai/backends.py` | `InMemoryVectorStore`, `InMemoryGraph`, `InMemoryDocParser` | `QdrantVectorStore`, `Neo4jGraph`, `DoclingParser` |
+| Observability (Pillar 6) | `ai/observability.py` | `InMemoryTracer` | `LangfuseTracer`, `OTelTracer` |
+| Integrations | `ai/integrations.py` | `MockCoreBanking`, `MockIdentity`, `MockAuthorizer`, `EnvSecretStore`, `OpenSanctionsProvider` | `FineractClient`, `KeycloakIdentity`/`OryIdentity`, `OPAAuthorizer`, `VaultSecretStore`, `PaidKycProvider` |
+| Sentinel-RT (Arch B) | `ai/sentinel.py` | deterministic hot + warm path | GNN hot path + LangGraph warm path |
+| Lexicon (Arch C) | `ai/lexicon.py` | temporal obligation/control KG | Neo4j/Graphiti temporal KG |
+| Data ingestion | `data-platform/.../ingest.py` | `InMemorySource`/`InMemorySink` + `FeatureStoreAdapter` | `KafkaSource`, `IcebergSink`, Feast |
+| Eval-as-CI | `aegis/eval_gate.py` + `make eval` + CI | tagged suite gate (mean ≥ 0.95) | Ragas + Langfuse |
+
+New dispatch keys (beyond the 46): `fraud_hot_path`, `fraud_warm_path`, `lexicon_map`.
+
+**CI:** `.github/workflows/ci.yml` now runs `uv run python -m aegis.eval_gate` after pytest, so a quality regression blocks the merge.
+
+---
+
 *End of AI implementation guide.*
