@@ -6,13 +6,15 @@ checkpointed state, approve to file the SAR (HITL gate), and run the eval suite.
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from ..agents.eval import EvalSuite
 from ..agents.graph import CaseGraph
 from ..agents.state import CaseState
 from ..agents.store import InvestigationStore
+from ..security import require_roles
+from ..security.idempotency import idempotent
 
 router = APIRouter(prefix="/investigation", tags=["investigation"])
 graph = CaseGraph()
@@ -44,7 +46,7 @@ def _view(state: CaseState) -> dict[str, object]:
     }
 
 
-@router.post("/start", status_code=201)
+@router.post("/start", status_code=201, dependencies=[Depends(idempotent)])
 def start(req: StartInvestigation) -> dict[str, object]:
     state = CaseState(
         alert_id=req.alert_id,
@@ -66,7 +68,7 @@ def get(alert_id: str) -> dict[str, object]:
     return _view(state)
 
 
-@router.post("/{alert_id}/approve")
+@router.post("/{alert_id}/approve", dependencies=[Depends(require_roles("supervisor"))])
 def approve(alert_id: str) -> dict[str, object]:
     state = store.get(alert_id)
     if state is None:
@@ -75,6 +77,24 @@ def approve(alert_id: str) -> dict[str, object]:
     outcome = graph.resume(state)
     store.save(outcome.state)
     return _view(outcome.state)
+
+
+@router.get("/{alert_id}/audit")
+def audit(alert_id: str) -> list[dict[str, object]]:
+    state = store.get(alert_id)
+    if state is None:
+        raise HTTPException(status_code=404, detail="investigation not found")
+    return [
+        {
+            "id": str(e.id),
+            "action": e.action,
+            "resource": e.resource,
+            "actor": e.actor,
+            "metadata": e.metadata,
+            "created_at": e.created_at.isoformat(),
+        }
+        for e in graph.audit.for_resource(alert_id)
+    ]
 
 
 @router.post("/eval")

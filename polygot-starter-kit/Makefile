@@ -40,6 +40,9 @@ test-py: ## Python tests
 eval: ## Run the AI eval gate (blocks on regression)
 	uv run python -m aegis.eval_gate
 
+contracts: ## Generate the OpenAPI contract from the app
+	uv run python -c "import json; from aegis.app import create_app; open('libs/contracts/openapi.generated.json','w').write(json.dumps(create_app().openapi(), indent=2))"
+
 test-ts: ## TypeScript tests
 	. .tools/env.sh 2>/dev/null || true; npx nx run-many -t test
 

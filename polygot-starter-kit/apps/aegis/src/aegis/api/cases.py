@@ -2,12 +2,14 @@
 
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from ..exceptions.base import CaseNotFound, InvalidTransition
 from ..models.enums import CaseStatus
+from ..security import require_roles
 from ..services.case_service import CaseService
+from .pagination import paginate
 
 router = APIRouter(prefix="/cases", tags=["cases"])
 service = CaseService()
@@ -45,8 +47,8 @@ def create(req: CreateCase):
 
 
 @router.get("")
-def list_cases():
-    return [_view(c) for c in service.list()]
+def list_cases(limit: int = 50, offset: int = 0):
+    return paginate([_view(c) for c in service.list()], limit, offset)
 
 
 @router.get("/{case_id}")
@@ -57,7 +59,7 @@ def get(case_id: UUID):
         raise HTTPException(status_code=404, detail=str(e))
 
 
-@router.post("/{case_id}/transition")
+@router.post("/{case_id}/transition", dependencies=[Depends(require_roles("supervisor"))])
 async def transition(case_id: UUID, req: Transition):
     try:
         return _view(await service.transition(case_id, req.target))

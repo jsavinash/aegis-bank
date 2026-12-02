@@ -11,21 +11,64 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Protocol
 
+from ..events.bus import Event, EventBus
+
 
 class CoreBanking(Protocol):
-    def post_ledger(self, account_id: str, amount: float, currency: str) -> dict[str, object]: ...
+    def post_ledger(
+        self, account_id: str, amount: float, currency: str, direction: str = "credit"
+    ) -> dict[str, object]: ...
+    def balance(self, account_id: str) -> float: ...
+
+
+@dataclass
+class LedgerEntry:
+    account_id: str
+    amount: float
+    currency: str
+    direction: str
+    balance_after: float
 
 
 @dataclass
 class MockCoreBanking:
-    """Offline ledger: returns a deterministic posting receipt."""
+    """Offline double-entry ledger: real balances, deterministic receipts."""
 
     _posted: list[dict[str, object]] = field(default_factory=list)
+    _balances: dict[str, float] = field(default_factory=dict)
+    _entries: list[LedgerEntry] = field(default_factory=list)
+    bus: EventBus | None = None
 
-    def post_ledger(self, account_id: str, amount: float, currency: str) -> dict[str, object]:
-        receipt = {"account": account_id, "amount": amount, "currency": currency, "posted": True}
+    def post_ledger(
+        self, account_id: str, amount: float, currency: str, direction: str = "credit"
+    ) -> dict[str, object]:
+        if amount < 0:
+            raise ValueError("amount must be non-negative")
+        if direction not in {"credit", "debit"}:
+            raise ValueError("direction must be 'credit' or 'debit'")
+        balance = self._balances.get(account_id, 0.0)
+        balance = balance + amount if direction == "credit" else balance - amount
+        self._balances[account_id] = balance
+        entry = LedgerEntry(account_id, amount, currency, direction, balance)
+        self._entries.append(entry)
+        receipt = {
+            "account": account_id,
+            "amount": amount,
+            "currency": currency,
+            "direction": direction,
+            "balance": round(balance, 2),
+            "posted": True,
+        }
         self._posted.append(receipt)
+        if self.bus is not None:
+            self.bus.publish(Event(type="ledger.posted", payload=dict(receipt)))
         return receipt
+
+    def balance(self, account_id: str) -> float:
+        return round(self._balances.get(account_id, 0.0), 2)
+
+    def entries(self) -> list[LedgerEntry]:
+        return list(self._entries)
 
 
 class FineractClient:
@@ -34,7 +77,23 @@ class FineractClient:
     def __init__(self, base_url: str = "http://localhost:8080/fineract-provider/api/v1") -> None:
         self.base_url = base_url
 
-    def post_ledger(self, account_id: str, amount: float, currency: str) -> dict[str, object]:
+    def build_payload(
+        self, account_id: str, amount: float, currency: str, direction: str = "credit"
+    ) -> dict[str, object]:
+        """Build the Fineract transaction request (testable without a network)."""
+        return {
+            "accountId": account_id,
+            "transactionAmount": round(amount, 2),
+            "transactionCurrency": currency,
+            "transactionType": direction,
+        }
+
+    def post_ledger(
+        self, account_id: str, amount: float, currency: str, direction: str = "credit"
+    ) -> dict[str, object]:
+        raise RuntimeError("Fineract not reachable offline; use MockCoreBanking")
+
+    def balance(self, account_id: str) -> float:
         raise RuntimeError("Fineract not reachable offline; use MockCoreBanking")
 
 

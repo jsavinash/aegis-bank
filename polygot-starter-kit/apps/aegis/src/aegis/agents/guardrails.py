@@ -51,6 +51,8 @@ class GuardrailEngine:
             return Decision(False, "input.injection", "block")
         if _PII_SSN.search(text) or _PII_CARD.search(text):
             return Decision(False, "input.pii", "block")
+        if self._model_check is not None and not self._model_check(text):
+            return Decision(False, "input.model", "block")
         return _ALLOW
 
     def check_output(self, text: str) -> Decision:
@@ -77,3 +79,11 @@ class GuardrailEngine:
         if self.fail_closed:
             return Decision(False, rule, "block")
         return Decision(True, rule, "allow")
+
+
+def build_guardrail_engine(provider: str = "mock", fail_closed: bool = True) -> GuardrailEngine:
+    """Factory: engine with a model-backed classifier (offline mock default)."""
+    from ..ai.guardrail_models import build_classifier
+
+    classifier = build_classifier(provider)
+    return GuardrailEngine(fail_closed=fail_closed, model_check=classifier.is_safe)

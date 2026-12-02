@@ -25,10 +25,19 @@ class RulesScorer:
 
 
 class ModelScorer:
-    """Placeholder for a trained GNN/GBM model; delegates to rules for now."""
+    """Model-backed scorer; uses a served model when provided, else rules."""
 
-    def __init__(self, fallback: RiskScorer | None = None) -> None:
+    def __init__(self, fallback: RiskScorer | None = None, served: object = None) -> None:
         self.fallback = fallback or RulesScorer()
+        self.served = served
 
     def score(self, signals: dict) -> RiskScore:
+        if self.served is not None:
+            features = {
+                k: float(v)
+                for k, v in signals.items()
+                if isinstance(v, (int, float, bool))
+            }
+            value = float(self.served.predict(features))  # type: ignore[attr-defined]
+            return RiskScore.from_value(value)
         return self.fallback.score(signals)

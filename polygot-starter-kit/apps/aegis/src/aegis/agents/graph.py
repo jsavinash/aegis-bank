@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ..strategies.model_router import ModelRouter
+from .audit import AuditEvent, AuditSink, InMemoryAuditSink
 from .citations import GroundednessVerifier
 from .fixtures import GRAPH_EDGES, TYPOLOGY_CORPUS
 from .guardrails import GuardrailEngine
@@ -38,7 +39,7 @@ class InvestigationOutcome:
 class CaseGraph:
     """Supervisor + specialist graph with checkpointing and a HITL gate."""
 
-    def __init__(self, qa_threshold: float = 0.85) -> None:
+    def __init__(self, qa_threshold: float = 0.85, audit: AuditSink | None = None) -> None:
         self.guardrails = GuardrailEngine(fail_closed=True)
         self.router = ModelRouter()
         self.retriever = HybridRetriever(TYPOLOGY_CORPUS)
@@ -46,6 +47,7 @@ class CaseGraph:
         for src, dst, superseded in GRAPH_EDGES:
             self.graph.add_edge(src, dst, superseded)
         self.verifier = GroundednessVerifier()
+        self.audit = audit or InMemoryAuditSink()
         self._nodes: list[Node] = [
             EvidenceGatherer(self.guardrails),
             TypologyAnalyst(self.retriever, self.router),
@@ -55,20 +57,45 @@ class CaseGraph:
         ]
         self._checkpoints: dict[str, list[CaseState]] = {}
 
+    @property
+    def nodes(self) -> tuple[Node, ...]:
+        """The ordered specialist nodes (used by the durable runner)."""
+        return tuple(self._nodes)
+
+    def record_node(self, state: CaseState, node: Node) -> None:
+        """Append an audit event for a completed node step."""
+        self.audit.append(
+            AuditEvent(
+                action=f"node.{type(node).__name__}",
+                resource=state.alert_id,
+                metadata={"status": state.status},
+            )
+        )
+
+    def finish(self, state: CaseState) -> InvestigationOutcome:
+        """Finalize a run at the HITL approval gate (status + audit)."""
+        state.status = "pending_review"
+        state.requires_approval = True
+        state.log("graph.paused reason=approval_gate")
+        self.audit.append(
+            AuditEvent(
+                action="graph.paused", resource=state.alert_id, metadata={"reason": "approval_gate"}
+            )
+        )
+        return InvestigationOutcome(state=state, outcome="pending_review")
+
     def run(self, state: CaseState) -> InvestigationOutcome:
         """Execute the full graph, checkpointing after every node."""
         checkpoints: list[CaseState] = []
         for node in self._nodes:
             state = node.run(state)
             checkpoints.append(state.model_copy(deep=True))
+            self.record_node(state, node)
             if not self.guardrails.check_input(state.customer_id).allowed:
                 state.status = "blocked"
                 break
         self._checkpoints[state.alert_id] = checkpoints
-        state.status = "pending_review"
-        state.requires_approval = True
-        state.log("graph.paused reason=approval_gate")
-        return InvestigationOutcome(state=state, outcome="pending_review")
+        return self.finish(state)
 
     def resume(self, state: CaseState) -> InvestigationOutcome:
         """Resume a paused run after human approval and file the SAR."""
@@ -82,6 +109,14 @@ class CaseGraph:
         state.status = "filed"
         state.requires_approval = False
         state.log("graph.filed tool=file_sar idempotency_key=" + state.alert_id)
+        self.audit.append(
+            AuditEvent(
+                action="graph.filed",
+                resource=state.alert_id,
+                actor=state.approved and "supervisor" or "system",
+                metadata={"tool": "file_sar", "idempotency_key": state.alert_id},
+            )
+        )
         return InvestigationOutcome(state=state, outcome="filed")
 
     def checkpoints(self, alert_id: str) -> list[CaseState]:
