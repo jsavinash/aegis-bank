@@ -41,7 +41,28 @@ They are like an assembly line: each one hands their work to the next.
 
 ---
 
-## 3. The 7 building blocks (the "pillars")
+## 3. The whole AI workforce — 46 features in 8 departments
+
+The 5 specialists above are just the AML detective squad. The docs describe **46 AI features** in total, grouped into **8 departments**. Each one is a small AI worker you can call on its own:
+
+| Department | How many | Example AI workers |
+|---|---|---|
+| Customer service | 7 | contact-centre agent, account/card servicing, voice banking, complaints |
+| Fraud & financial crime | 7 | real-time fraud scoring, alert triage, scam interception, AML investigation |
+| Compliance | 6 | KYC checks, sanctions screening, regulatory reporting, change mapping |
+| Lending & credit | 6 | loan origination, underwriting memo, income verification, credit scoring |
+| Wealth & private banking | 5 | RM copilot, auto-rebalance, tax-loss harvesting, scenario simulation |
+| Payments & treasury | 6 | payment initiation, reconciliation, payment repair, cash-flow forecast |
+| Tech, cyber & internal | 5 | cyber triage, knowledge search, document extraction, developer helper |
+| Investment banking & markets | 4 | research automation, pitchbooks, trade exceptions, enterprise risk |
+
+You call any of them the same way you'd ask a colleague: `POST /ai/{feature}` with a small JSON note, and it replies with a structured answer. The full menu is at `GET /ai/features`; the code lives in `polygot-starter-kit/apps/aegis/src/aegis/ai/`.
+
+Think of it as a **switchboard**: one front desk (`/ai/...`) routes your request to the right specialist, and every specialist follows the same safety and "show your sources" rules (see §7).
+
+---
+
+## 4. The 7 building blocks (the "pillars")
 
 The docs describe the AI stack as **7 building blocks**. Here they are in plain terms:
 
@@ -57,7 +78,7 @@ The docs describe the AI stack as **7 building blocks**. Here they are in plain 
 
 ---
 
-## 4. How a case flows (a short story)
+## 5. How a case flows (a short story)
 
 > **Alert:** "Customer 1 just made two cash deposits of ~$9,000 each, right under the $10,000 reporting line."
 
@@ -73,7 +94,7 @@ That whole story is what the code in `apps/aegis/src/aegis/agents/` does.
 
 ---
 
-## 5. What's "real" vs "rehearsal"
+## 6. What's "real" vs "rehearsal"
 
 The team built the AI stack so it **works with no internet, no paid AI, and no database** — like a fire drill. Each real tool has a **stand-in** (a simple pretend version) behind the same plug:
 
@@ -92,7 +113,7 @@ The team built the AI stack so it **works with no internet, no paid AI, and no d
 
 ---
 
-## 6. The rulebook (why the AI can be trusted)
+## 7. The rulebook (why the AI can be trusted)
 
 Two non-negotiable safety ideas:
 
@@ -101,7 +122,7 @@ Two non-negotiable safety ideas:
 
 ---
 
-## 7. The report card (how quality is enforced)
+## 8. The report card (how quality is enforced)
 
 There is a **test set** of practice cases, each tagged by type: *fact*, *multi-hop*, *temporal* (time-sensitive), and *unanswerable* (where the right answer is "I don't know").
 
@@ -109,7 +130,7 @@ Every time someone changes the AI, the squad re-runs all practice cases and gets
 
 ---
 
-## 8. Jargon → plain English
+## 9. Jargon → plain English
 
 | Jargon | Plain meaning |
 |---|---|
@@ -129,7 +150,7 @@ Every time someone changes the AI, the squad re-runs all practice cases and gets
 
 ---
 
-## 9. Where to look in the code
+## 10. Where to look in the code
 
 | If you want to understand… | Open this file |
 |---|---|
@@ -141,6 +162,7 @@ Every time someone changes the AI, the squad re-runs all practice cases and gets
 | The report card / exam | `.../agents/eval.py` |
 | The pretend filing cabinet of clues | `.../agents/fixtures.py` |
 | The web endpoints (start / approve / grade) | `.../api/investigation.py` |
+| The 46-feature switchboard (all AI workers) | `.../ai/` (catalog in `ai/registry.py`, dispatch in `ai/router.py`) |
 | The data pipes demo | `polygot-starter-kit/apps/data-platform/src/data_platform/` |
 
 For the technical version, read `AI_IMPLEMENTATION.md`. For the whole-bank map, read `HLD.md`.

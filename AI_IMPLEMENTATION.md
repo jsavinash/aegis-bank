@@ -236,4 +236,33 @@ The graph, contracts, state, and API stay unchanged; only the leaf implementatio
 
 ---
 
+## 13. Full AI feature plane — all 46 use cases
+
+Every AI use case in `aegis-documentation/01-business-and-strategy/14_feature_catalog.md` (§"AI Use Cases (as features)") is implemented as a deterministic, offline-safe handler behind one dispatch API. The catalog (with archetype / autonomy / value / data / reg metadata) is machine-readable in `apps/aegis/src/aegis/ai/registry.py`.
+
+| Domain | Module | Use cases |
+|---|---|---|
+| Customer service | `ai/servicing.py` | contact_centre, account_card_servicing, agent_assist, voice_banking, complaints, digital_human, financial_coaching |
+| Fraud & compliance | `ai/fraud.py` | realtime_fraud, fraud_alert_triage, fraud_confirmation, scam_interception, aml_monitoring, aml_investigation, sar_narrative |
+| Compliance | `ai/compliance.py` | kyc_cdd, sanctions_screening, regulatory_reporting, regulatory_change (Lexicon), disputes_chargeback, agentic_bi |
+| Lending | `ai/lending.py` | loan_origination, credit_underwriting, income_verification, alt_data_scoring, collections, sme_creditworthiness |
+| Wealth | `ai/wealth.py` | rm_copilot, robo_rebalance, financial_planning, tax_loss_harvesting, market_scenario |
+| Payments | `ai/payments.py` | payment_initiation, treasury_monitoring, reconciliation, payment_repair, trade_doc_exam, cashflow_forecast |
+| Ops & cyber | `ai/ops.py` | dev_augmentation, cyber_triage, knowledge_search, internal_audit, doc_vision_extraction |
+| Markets / IB | `ai/markets.py` | research_automation, pitchbook, trading_ops_exception, enterprise_risk |
+
+**Dispatch API** (`ai/router.py`, mounted in `app.py`):
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/ai/features` | list all 46 features + governance metadata |
+| `GET` | `/ai/features/{key}` | one feature |
+| `POST` | `/ai/{key}` | run a feature handler on `{ "payload": {...} }` |
+
+Example: `curl -X POST localhost:8000/ai/aml_investigation -d '{"payload":{"customer_id":"cust-1","signals":{"structuring":1.0}}}'`.
+
+A completeness test (`test_ai_features.py`) asserts **46 features, every key has a handler, and every domain dispatches**.
+
+---
+
 *End of AI implementation guide.*
