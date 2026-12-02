@@ -11,7 +11,7 @@ Severity: **P0** = blocking/safety-critical · **P1** = required for production 
 ## Completed (✅ verified)
 
 - ✅ **Feature store + registry→serving** — `data_platform.features` (repository, online/offline parity, `build_vector`) + `ModelServer.predict_entity` + `POST /models/features`, `POST /models/serve`; tests pass (154 Python).
-- ✅ Vector/graph adapters (Qdrant REST + Neo4j Cypher) · ✅ Lakehouse (Iceberg time travel) + OLAP (group-by) · ✅ Kafka + Flink backbone (stream processor, producer, outbox) · ✅ Drift detection + champion/challenger (shadow) · ✅ Trained model serving · ✅ Training pipeline · ✅ Inference serving · ✅ DB schema · ✅ Durable execution · ✅ LangGraph StateGraph · ✅ Multi-agent supervisor · ✅ Embeddings+reranker · ✅ Temporal KG · ✅ Guardrails · ✅ API auth/step-up · ✅ Langfuse/OTel · ✅ Audit · ✅ API contracts · ✅ BFF/web · ✅ WCAG · ✅ Keycloak/Ory · ✅ OPA · ✅ Core ledger · ✅ Event bus · ✅ DR · ✅ SAST/SBOM · ✅ Load/chaos · ✅ Compliance archive · ✅ SLO/cost · ✅ Docs · ✅ Token budgets · ✅ Payments (JDK 21).
+- ✅ Document pipeline (Docling parse -> chunk -> embed -> upsert) · ✅ Vector/graph adapters (Qdrant REST + Neo4j Cypher) · ✅ Lakehouse (Iceberg time travel) + OLAP (group-by) · ✅ Kafka + Flink backbone (stream processor, producer, outbox) · ✅ Drift detection + champion/challenger (shadow) · ✅ Trained model serving · ✅ Training pipeline · ✅ Inference serving · ✅ DB schema · ✅ Durable execution · ✅ LangGraph StateGraph · ✅ Multi-agent supervisor · ✅ Embeddings+reranker · ✅ Temporal KG · ✅ Guardrails · ✅ API auth/step-up · ✅ Langfuse/OTel · ✅ Audit · ✅ API contracts · ✅ BFF/web · ✅ WCAG · ✅ Keycloak/Ory · ✅ OPA · ✅ Core ledger · ✅ Event bus · ✅ DR · ✅ SAST/SBOM · ✅ Load/chaos · ✅ Compliance archive · ✅ SLO/cost · ✅ Docs · ✅ Token budgets · ✅ Payments (JDK 21).
 
 ---
 
@@ -31,7 +31,7 @@ Severity: **P0** = blocking/safety-critical · **P1** = required for production 
 | ✅ **Lakehouse/OLAP adapters** — DONE (verified) | `data_platform.lakehouse`: `IcebergTable` (append-only snapshots + `time_travel`) + `OlapEngine` (group-by count/sum/avg) + `IcebergSink`/`run_ingest`; tests in `test_lakehouse.py`; S3/Iceberg + ClickHouse swap |
 | ✅ **DB schema** — DONE (schema defined; typechecked with tsc) | `db/schema.ts` now defines customers, accounts, transactions, alerts, cases, case_events, audit_events, obligations, controls, model_registry, feature_values, eval_runs (enums, FKs, indexes); typechecks with `tsc` |
 | ✅ **Vector/graph data adapters** — DONE (verified) | `ai/backends.py`: real `QdrantVectorStore` (REST upsert/search, embedder) + `Neo4jGraph` (HTTP tx/commit Cypher) + in-memory defaults; pgvector/`feature_values` schema; tests in `test_backends_http.py`; Qdrant/Neo4j swap |
-| 🟡 **Document pipeline (Docling)** — PARTIAL (offline stand-in) | `backends.DoclingParser` + `InMemoryDocParser`; chunk→embed→upsert path |
+| ✅ **Document pipeline (Docling)** — DONE (verified) | `ai/documents.py`: `chunk_text` (paragraph/sentence) + `DocumentPipeline` (parse -> chunk -> embed -> upsert) + `build_document_pipeline`; `backends.DoclingParser` real lazy Docling; tests in `test_documents.py`; Docling swap |
 
 ## 3. Agent orchestration/runtime — P1
 | Missing | Evidence |

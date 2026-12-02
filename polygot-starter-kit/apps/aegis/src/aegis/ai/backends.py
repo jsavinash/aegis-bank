@@ -34,7 +34,13 @@ class DoclingParser:
     """Production PDF/office parser (Docling)."""
 
     def parse(self, path: str) -> str:
-        raise RuntimeError("Docling not installed offline; use InMemoryDocParser")
+        try:
+            from docling.document_converter import DocumentConverter  # type: ignore[import-not-found]
+        except ImportError as exc:
+            raise RuntimeError("Docling not installed offline; use InMemoryDocParser") from exc
+        converter = DocumentConverter()
+        result = converter.convert(path)
+        return str(result.document.export_to_markdown())
 
 
 class VectorStore(Protocol):
