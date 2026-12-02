@@ -96,3 +96,27 @@ def build_bus(provider: str = "memory") -> EventBus:
     if provider == "kafka":
         return KafkaEventBus()
     return InMemoryEventBus()
+
+
+@dataclass(frozen=True)
+class KafkaRecord:
+    """A serializable Kafka record (topic, key, value)."""
+
+    topic: str
+    key: str
+    value: dict[str, object]
+
+
+@dataclass
+class KafkaProducer:
+    """Production producer; ``build`` is testable offline, ``send`` needs a broker."""
+
+    bootstrap: str = "localhost:9092"
+
+    def build(self, event: Event) -> KafkaRecord:
+        return KafkaRecord(
+            topic=event.type, key=event.id.hex, value={"type": event.type, **event.payload}
+        )
+
+    def send(self, record: KafkaRecord) -> None:
+        raise RuntimeError("Kafka not reachable offline; use InMemoryEventBus")

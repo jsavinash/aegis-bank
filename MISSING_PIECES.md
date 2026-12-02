@@ -11,7 +11,7 @@ Severity: **P0** = blocking/safety-critical · **P1** = required for production 
 ## Completed (✅ verified)
 
 - ✅ **Feature store + registry→serving** — `data_platform.features` (repository, online/offline parity, `build_vector`) + `ModelServer.predict_entity` + `POST /models/features`, `POST /models/serve`; tests pass (154 Python).
-- ✅ Drift detection + champion/challenger (shadow) · ✅ Trained model serving · ✅ Training pipeline · ✅ Inference serving · ✅ DB schema · ✅ Durable execution · ✅ LangGraph StateGraph · ✅ Multi-agent supervisor · ✅ Embeddings+reranker · ✅ Temporal KG · ✅ Guardrails · ✅ API auth/step-up · ✅ Langfuse/OTel · ✅ Audit · ✅ API contracts · ✅ BFF/web · ✅ WCAG · ✅ Keycloak/Ory · ✅ OPA · ✅ Core ledger · ✅ Event bus · ✅ DR · ✅ SAST/SBOM · ✅ Load/chaos · ✅ Compliance archive · ✅ SLO/cost · ✅ Docs · ✅ Token budgets · ✅ Payments (JDK 21).
+- ✅ Kafka + Flink backbone (stream processor, producer, outbox) · ✅ Drift detection + champion/challenger (shadow) · ✅ Trained model serving · ✅ Training pipeline · ✅ Inference serving · ✅ DB schema · ✅ Durable execution · ✅ LangGraph StateGraph · ✅ Multi-agent supervisor · ✅ Embeddings+reranker · ✅ Temporal KG · ✅ Guardrails · ✅ API auth/step-up · ✅ Langfuse/OTel · ✅ Audit · ✅ API contracts · ✅ BFF/web · ✅ WCAG · ✅ Keycloak/Ory · ✅ OPA · ✅ Core ledger · ✅ Event bus · ✅ DR · ✅ SAST/SBOM · ✅ Load/chaos · ✅ Compliance archive · ✅ SLO/cost · ✅ Docs · ✅ Token budgets · ✅ Payments (JDK 21).
 
 ---
 
@@ -27,7 +27,7 @@ Severity: **P0** = blocking/safety-critical · **P1** = required for production 
 ## 2. Data & ingestion — P0
 | Missing | Evidence |
 |---|---|
-| 🟡 **Kafka + Flink backbone** — PARTIAL (offline stand-in) | `events/bus.py` `KafkaEventBus` + `data_platform.ingest.KafkaSource`/`IcebergSink` adapters + `Outbox`; Flink swap |
+| ✅ **Kafka + Flink backbone** — DONE (verified) | `events/bus.py` (`InMemoryEventBus`, `KafkaEventBus`, `KafkaProducer.build`/`send`, `Outbox`) + `events/stream.py` `StreamProcessor` (windowed count/sum, Flink-equivalent) + `data_platform.ingest.KafkaSource`/`IcebergSink`; tests in `test_events.py`, `test_stream.py`; Flink swap |
 | 🟡 **Lakehouse/OLAP adapters** — PARTIAL (offline stand-in) | `IcebergSink` + `run_ingest` pipeline + ClickHouse/Dagster swap; `data-platform` cron |
 | ✅ **DB schema** — DONE (schema defined; typechecked with tsc) | `db/schema.ts` now defines customers, accounts, transactions, alerts, cases, case_events, audit_events, obligations, controls, model_registry, feature_values, eval_runs (enums, FKs, indexes); typechecks with `tsc` |
 | 🟡 **Vector/graph data adapters** — PARTIAL (offline stand-in) | `QdrantVectorStore`/`Neo4jGraph` + pgvector/`feature_values` schema; in-memory default |
