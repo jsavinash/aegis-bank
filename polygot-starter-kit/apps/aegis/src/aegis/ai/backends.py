@@ -7,11 +7,15 @@ calling it without the service raises a clear error.
 
 from __future__ import annotations
 
+import json
+import urllib.error
+import urllib.request
 from dataclasses import dataclass, field
 from typing import Protocol
 
 from ..agents.retrieval import GraphStore, HybridRetriever, cosine
 from ..agents.state import EvidenceItem
+from .embeddings import HashEmbedding
 
 
 class DocParser(Protocol):
@@ -71,16 +75,71 @@ class InMemoryVectorStore:
 
 
 class QdrantVectorStore:
-    """Production vector DB (Qdrant)."""
+    """Production vector DB (Qdrant REST). ``embedder`` vectorizes text."""
 
-    def __init__(self, url: str = "http://localhost:6333") -> None:
-        self.url = url
+    def __init__(
+        self,
+        base_url: str = "http://localhost:6333",
+        collection: str = "aegis",
+        embedder: object | None = None,
+    ) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.collection = collection
+        self.embedder = embedder or HashEmbedding()
+
+    def _request(self, method: str, path: str, payload: dict[str, object]) -> dict[str, object]:
+        data = json.dumps(payload).encode("utf-8")
+        request = urllib.request.Request(
+            f"{self.base_url}{path}",
+            data=data,
+            headers={"Content-Type": "application/json"},
+            method=method,
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=10.0) as response:  # noqa: S310
+                decoded: dict[str, object] = json.loads(response.read().decode("utf-8"))
+                return decoded
+        except (urllib.error.URLError, TimeoutError) as exc:
+            raise RuntimeError(f"Qdrant not reachable at {self.base_url}: {exc}") from exc
 
     def upsert(self, item: EvidenceItem) -> None:
-        raise RuntimeError("Qdrant not reachable offline; use InMemoryVectorStore")
+        vector = self.embedder.encode(item.snippet)  # type: ignore[attr-defined]
+        point = {
+            "id": abs(hash(item.ref)) % (2**63),
+            "vector": vector,
+            "payload": {
+                "ref": item.ref,
+                "source": item.source,
+                "kind": item.kind,
+                "snippet": item.snippet,
+            },
+        }
+        self._request(
+            "PUT", f"/collections/{self.collection}/points?wait=true", {"points": [point]}
+        )
 
     def search(self, query: str, k: int = 3) -> list[EvidenceItem]:
-        raise RuntimeError("Qdrant not reachable offline; use InMemoryVectorStore")
+        vector = self.embedder.encode(query)  # type: ignore[attr-defined]
+        decoded = self._request(
+            "POST", f"/collections/{self.collection}/points/search", {"vector": vector, "limit": k}
+        )
+        results = decoded.get("result", [])
+        items: list[EvidenceItem] = []
+        if isinstance(results, list):
+            for entry in results:
+                if not isinstance(entry, dict):
+                    continue
+                payload = entry.get("payload", {})
+                if isinstance(payload, dict):
+                    items.append(
+                        EvidenceItem(
+                            source=str(payload.get("source", "")),
+                            kind=str(payload.get("kind", "")),
+                            ref=str(payload.get("ref", "")),
+                            snippet=str(payload.get("snippet", "")),
+                        )
+                    )
+        return items
 
 
 class GraphDB(Protocol):
@@ -105,13 +164,47 @@ class InMemoryGraph:
 
 
 class Neo4jGraph:
-    """Production temporal KG (Neo4j + Graphiti)."""
+    """Production temporal KG (Neo4j HTTP API)."""
 
-    def __init__(self, uri: str = "bolt://localhost:7687") -> None:
-        self.uri = uri
+    def __init__(self, base_url: str = "http://localhost:7474") -> None:
+        self.base_url = base_url.rstrip("/")
+
+    def _commit(self, statement: str, parameters: dict[str, object]) -> dict[str, object]:
+        data = json.dumps(
+            {"statements": [{"statement": statement, "parameters": parameters}]}
+        ).encode("utf-8")
+        request = urllib.request.Request(
+            f"{self.base_url}/db/neo4j/tx/commit",
+            data=data,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=10.0) as response:  # noqa: S310
+                decoded: dict[str, object] = json.loads(response.read().decode("utf-8"))
+                return decoded
+        except (urllib.error.URLError, TimeoutError) as exc:
+            raise RuntimeError(f"Neo4j not reachable at {self.base_url}: {exc}") from exc
 
     def add_edge(self, src: str, dst: str, superseded_on: str | None = None) -> None:
-        raise RuntimeError("Neo4j not reachable offline; use InMemoryGraph")
+        self._commit(
+            "MERGE (a:Entity {id:$src}) MERGE (b:Entity {id:$dst}) "
+            "MERGE (a)-[r:LINK]->(b) SET r.valid_to = $sup",
+            {"src": src, "dst": dst, "sup": superseded_on},
+        )
 
     def neighbourhood(self, entity: str, hops: int = 2, as_of: str | None = None) -> list[str]:
-        raise RuntimeError("Neo4j not reachable offline; use InMemoryGraph")
+        decoded = self._commit(
+            "MATCH (a:Entity {id:$id})-[r:LINK]->(b) "
+            "WHERE r.valid_to IS NULL OR r.valid_to > $as_of RETURN b.id AS id",
+            {"id": entity, "as_of": as_of or "9999-12-31"},
+        )
+        results = decoded.get("results", [])
+        out: list[str] = []
+        if isinstance(results, list) and results and isinstance(results[0], dict):
+            data = results[0].get("data", [])
+            if isinstance(data, list):
+                for row in data:
+                    if isinstance(row, dict) and isinstance(row.get("row"), list) and row["row"]:
+                        out.append(str(row["row"][0]))
+        return sorted(out)
