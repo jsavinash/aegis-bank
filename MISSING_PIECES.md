@@ -11,7 +11,7 @@ Severity: **P0** = blocking/safety-critical · **P1** = required for production 
 ## Completed (✅ verified)
 
 - ✅ **Feature store + registry→serving** — `data_platform.features` (repository, online/offline parity, `build_vector`) + `ModelServer.predict_entity` + `POST /models/features`, `POST /models/serve`; tests pass (154 Python).
-- ✅ Secrets management (Vault KV v2 HTTP) · ✅ Tenant isolation (context, 403 guard, store filters) · ✅ Temporal durable execution (workflow, activities, retries, resume) · ✅ Document pipeline (Docling parse -> chunk -> embed -> upsert) · ✅ Vector/graph adapters (Qdrant REST + Neo4j Cypher) · ✅ Lakehouse (Iceberg time travel) + OLAP (group-by) · ✅ Kafka + Flink backbone (stream processor, producer, outbox) · ✅ Drift detection + champion/challenger (shadow) · ✅ Trained model serving · ✅ Training pipeline · ✅ Inference serving · ✅ DB schema · ✅ Durable execution · ✅ LangGraph StateGraph · ✅ Multi-agent supervisor · ✅ Embeddings+reranker · ✅ Temporal KG · ✅ Guardrails · ✅ API auth/step-up · ✅ Langfuse/OTel · ✅ Audit · ✅ API contracts · ✅ BFF/web · ✅ WCAG · ✅ Keycloak/Ory · ✅ OPA · ✅ Core ledger · ✅ Event bus · ✅ DR · ✅ SAST/SBOM · ✅ Load/chaos · ✅ Compliance archive · ✅ SLO/cost · ✅ Docs · ✅ Token budgets · ✅ Payments (JDK 21).
+- ✅ Ragas metrics + versioned datasets + online eval · ✅ Secrets management (Vault KV v2 HTTP) · ✅ Tenant isolation (context, 403 guard, store filters) · ✅ Temporal durable execution (workflow, activities, retries, resume) · ✅ Document pipeline (Docling parse -> chunk -> embed -> upsert) · ✅ Vector/graph adapters (Qdrant REST + Neo4j Cypher) · ✅ Lakehouse (Iceberg time travel) + OLAP (group-by) · ✅ Kafka + Flink backbone (stream processor, producer, outbox) · ✅ Drift detection + champion/challenger (shadow) · ✅ Trained model serving · ✅ Training pipeline · ✅ Inference serving · ✅ DB schema · ✅ Durable execution · ✅ LangGraph StateGraph · ✅ Multi-agent supervisor · ✅ Embeddings+reranker · ✅ Temporal KG · ✅ Guardrails · ✅ API auth/step-up · ✅ Langfuse/OTel · ✅ Audit · ✅ API contracts · ✅ BFF/web · ✅ WCAG · ✅ Keycloak/Ory · ✅ OPA · ✅ Core ledger · ✅ Event bus · ✅ DR · ✅ SAST/SBOM · ✅ Load/chaos · ✅ Compliance archive · ✅ SLO/cost · ✅ Docs · ✅ Token budgets · ✅ Payments (JDK 21).
 
 ---
 
@@ -59,7 +59,7 @@ Severity: **P0** = blocking/safety-critical · **P1** = required for production 
 | Missing | Evidence |
 |---|---|
 | ✅ **Langfuse / OTel export** — DONE (implemented & tested offline) | `ai/observability.py`: real `LangfuseTracer` (ingestion API, basic auth) + `OTelTracer` (OTLP/HTTP JSON) HTTP clients; `InMemoryTracer` offline default; tests use a local stub server (`test_observability.py`) |
-| 🟡 **Ragas + eval datasets + online eval** — PARTIAL (offline stand-in) | `EvalSuite` tagged suite + CI gate + `eval_runs` table; Ragas/Langfuse swap |
+| ✅ **Ragas + eval datasets + online eval** — DONE (verified) | `ai/ragas.py`: faithfulness/answer-relevancy/context-precision/recall + `RagasEvaluator` (versioned dataset) + `OnlineEval`; endpoints `/ops/ragas/evaluate`, `/ops/ragas/online`; tests in `test_ragas.py`; Ragas/Langfuse swap |
 | ✅ **Immutable audit store** — DONE (implemented & tested offline) | `agents/audit.py`: append-only `AuditSink` (no update/delete), `InMemoryAuditSink` default + `PostgresAuditSink` swap; wired into `CaseGraph` (node/paused/filed events) + `GET /investigation/{id}/audit`; tests in `test_audit.py` |
 
 ## 7. API / contracts — P1

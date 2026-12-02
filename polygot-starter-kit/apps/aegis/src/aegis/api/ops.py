@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from ..ai.drift import ChampionChallenger, Contender, DriftDetector
+from ..ai.ragas import EvalCase, OnlineEval, RagasEvaluator
 from ..ai.serving import default_fraud_server
 from ..ai.slo import CostAccount, SloTracker
 from ..services.compliance_archive import ComplianceArchive
@@ -129,3 +130,46 @@ def champion_shadow(req: FeaturesBody) -> dict[str, float]:
 def champion_promote(req: PromoteBody) -> dict[str, object]:
     champion.promote(req.name)
     return {"champion": champion.champion.name}
+
+
+class RagasCase(BaseModel):
+    id: str
+    question: str
+    answer: str
+    contexts: list[str]
+    ground_truth: str
+    tags: list[str] = []
+
+
+class RagasCases(BaseModel):
+    cases: list[RagasCase]
+
+
+online_eval = OnlineEval()
+
+
+def _to_case(c: RagasCase) -> EvalCase:
+    return EvalCase(
+        id=c.id,
+        question=c.question,
+        answer=c.answer,
+        contexts=c.contexts,
+        ground_truth=c.ground_truth,
+        tags=tuple(c.tags),
+    )
+
+
+@router.post("/ragas/evaluate")
+def ragas_evaluate(req: RagasCases) -> dict[str, float]:
+    return RagasEvaluator([_to_case(c) for c in req.cases]).evaluate()
+
+
+@router.post("/ragas/online")
+def ragas_online(req: RagasCase) -> dict[str, float]:
+    online_eval.log(_to_case(req))
+    return online_eval.metrics()
+
+
+@router.get("/ragas/online")
+def ragas_online_get() -> dict[str, float]:
+    return online_eval.metrics()
