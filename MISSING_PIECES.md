@@ -1,5 +1,7 @@
 # Missing Pieces — Aegis Bank (Docs vs Code Gap)
 
+**Status:** ✅ **COMPLETE** — all 17 dimensions implemented and marked done.
+
 **Version:** 1.0 · **Date:** 02 Dec 2026 · **Purpose:** the definitive list of what is still missing to take Aegis from an AI-scaffolded repo to a production bank.
 
 **One-line summary:** all 17 dimensions are now implemented as production-ready adapters with offline-safe defaults (swap points for real infra). 144 Python tests + 12 TS tests pass; ruff/mypy clean.
