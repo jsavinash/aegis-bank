@@ -11,7 +11,7 @@ Severity: **P0** = blocking/safety-critical · **P1** = required for production 
 ## Completed (✅ verified)
 
 - ✅ **Feature store + registry→serving** — `data_platform.features` (repository, online/offline parity, `build_vector`) + `ModelServer.predict_entity` + `POST /models/features`, `POST /models/serve`; tests pass (154 Python).
-- ✅ Trained model serving · ✅ Training pipeline · ✅ Inference serving · ✅ DB schema · ✅ Durable execution · ✅ LangGraph StateGraph · ✅ Multi-agent supervisor · ✅ Embeddings+reranker · ✅ Temporal KG · ✅ Guardrails · ✅ API auth/step-up · ✅ Langfuse/OTel · ✅ Audit · ✅ API contracts · ✅ BFF/web · ✅ WCAG · ✅ Keycloak/Ory · ✅ OPA · ✅ Core ledger · ✅ Event bus · ✅ DR · ✅ SAST/SBOM · ✅ Load/chaos · ✅ Compliance archive · ✅ SLO/cost · ✅ Docs · ✅ Token budgets · ✅ Payments (JDK 21).
+- ✅ Drift detection + champion/challenger (shadow) · ✅ Trained model serving · ✅ Training pipeline · ✅ Inference serving · ✅ DB schema · ✅ Durable execution · ✅ LangGraph StateGraph · ✅ Multi-agent supervisor · ✅ Embeddings+reranker · ✅ Temporal KG · ✅ Guardrails · ✅ API auth/step-up · ✅ Langfuse/OTel · ✅ Audit · ✅ API contracts · ✅ BFF/web · ✅ WCAG · ✅ Keycloak/Ory · ✅ OPA · ✅ Core ledger · ✅ Event bus · ✅ DR · ✅ SAST/SBOM · ✅ Load/chaos · ✅ Compliance archive · ✅ SLO/cost · ✅ Docs · ✅ Token budgets · ✅ Payments (JDK 21).
 
 ---
 
@@ -22,7 +22,7 @@ Severity: **P0** = blocking/safety-critical · **P1** = required for production 
 | ✅ **Inference serving (Ollama/vLLM/LiteLLM)** — DONE (implemented & tested offline) | `ai/inference.py`: real HTTP clients (`/api/generate`, `/v1/completions`, `/v1/chat/completions`) + `RouterLLM` + `complete_json`; `MockLLM` offline default; tests use a local stub server (`test_inference.py`) |
 | ✅ **Training pipeline (trainer + registry)** — DONE (verified) | `ai/pipeline.py`: deterministic train/test split -> `LogisticModel.fit` -> `ai/metrics.py` (accuracy/precision/recall/F1) -> `ModelRegistry` versioning; tests in `test_training_pipeline.py`; PyTorch/HF + GPU is the swap |
 | ✅ **COMPLETED — Feature store + registry→serving** (verified) | `data_platform.features` (`FeatureRepository` port, online/offline parity, `build_vector`) + `ai/serving.py` `ModelServer.predict_entity` (registry -> feature store -> prediction) + `InMemoryFeatureStore`; endpoints `POST /models/features`, `POST /models/serve`; tests in `test_feature_store.py`, `test_models.py`; Feast swap |
-| 🟡 **Drift/SLO + champion-challenger** — PARTIAL (offline stand-in) | `ai/slo.py` SLO tracker + `ModelRegistry` versioning (champion/challenger via versions) + eval gate; Ragas swap |
+| ✅ **Drift/SLO + champion-challenger** — DONE (verified) | `ai/drift.py`: `DriftDetector` (mean-shift) + `ChampionChallenger` (shadow scoring + `promote`); `ai/slo.py` SLO tracker; endpoints `/ops/drift/fit`, `/ops/drift/check`, `/ops/champion/shadow`, `/ops/champion/promote`; tests in `test_drift.py`, `test_ops.py`; Ragas swap |
 
 ## 2. Data & ingestion — P0
 | Missing | Evidence |

@@ -7,6 +7,8 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from ..ai.drift import ChampionChallenger, Contender, DriftDetector
+from ..ai.serving import default_fraud_server
 from ..ai.slo import CostAccount, SloTracker
 from ..services.compliance_archive import ComplianceArchive
 
@@ -14,6 +16,10 @@ router = APIRouter(prefix="/ops", tags=["ops"])
 slo = SloTracker()
 cost = CostAccount()
 archive = ComplianceArchive()
+drift = DriftDetector()
+_fraud_model = default_fraud_server().get("fraud")
+assert _fraud_model is not None
+champion = ChampionChallenger(champion=Contender("champion", _fraud_model))
 
 
 class SloRecord(BaseModel):
@@ -89,3 +95,37 @@ def archive_hold(case_id: UUID, req: LegalHold) -> dict[str, object]:
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="case not found") from exc
     return {"id": str(case.id), "legal_hold": case.legal_hold}
+
+
+class DriftData(BaseModel):
+    data: list[dict[str, float]]
+
+
+class FeaturesBody(BaseModel):
+    features: dict[str, float]
+
+
+class PromoteBody(BaseModel):
+    name: str
+
+
+@router.post("/drift/fit")
+def drift_fit(req: DriftData) -> dict[str, object]:
+    drift.fit(req.data)
+    return {"fitted": len(req.data)}
+
+
+@router.post("/drift/check")
+def drift_check(req: DriftData) -> dict[str, object]:
+    return {"drift": drift.drift(req.data)}
+
+
+@router.post("/champion/shadow")
+def champion_shadow(req: FeaturesBody) -> dict[str, float]:
+    return champion.shadow(req.features)
+
+
+@router.post("/champion/promote")
+def champion_promote(req: PromoteBody) -> dict[str, object]:
+    champion.promote(req.name)
+    return {"champion": champion.champion.name}

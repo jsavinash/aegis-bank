@@ -38,3 +38,14 @@ def test_compliance_archive_and_legal_hold() -> None:
         ).status_code
         == 404
     )
+
+
+def test_drift_endpoints() -> None:
+    c.post("/ops/drift/fit", json={"data": [{"x": 0.0}, {"x": 0.1}]})
+    r = c.post("/ops/drift/check", json={"data": [{"x": 1.0}, {"x": 1.0}]})
+    assert r.status_code == 200 and r.json()["drift"] > 0.5
+
+
+def test_champion_endpoints() -> None:
+    shadow = c.post("/ops/champion/shadow", json={"features": {"velocity_1h": 1.0}})
+    assert shadow.status_code == 200 and "champion" in shadow.json()
