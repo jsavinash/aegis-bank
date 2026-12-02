@@ -66,9 +66,50 @@ def kyc_transition(current: str, target: str) -> dict:
     return {"ok": True, "status": target}
 
 
+def investigate_alert(alert: dict) -> dict:
+    """Run a deterministic AML investigation and return a SAR-ready verdict.
+
+    Mirrors the Aegis-IR agentic graph (evidence -> typology -> narrative -> QA)
+    as a single self-contained tool. Write actions (filing) require approval.
+    """
+    signals = alert.get("signals", {})
+    customer_id = str(alert.get("customer_id", ""))
+    amount = float(alert.get("amount", 0.0))
+    if signals.get("structuring"):
+        typology, confidence = "structuring", 0.4 + 0.3 * float(
+            signals.get("cash_intensity", 0.0)
+        )
+    elif signals.get("high_risk_jurisdiction"):
+        typology, confidence = "trade_based", 0.3
+    elif float(signals.get("velocity_24h", 0.0)) > 10:
+        typology, confidence = "mule", 0.3
+    else:
+        typology, confidence = "unknown", 0.0
+    confidence = min(1.0, round(confidence, 4))
+    grounded = typology != "unknown"
+    return {
+        "customer_id": customer_id,
+        "typology": typology,
+        "confidence": confidence,
+        "grounded": grounded,
+        "amount": amount,
+        "requires_approval": True,
+        "status": "pending_review",
+    }
+
+
+def approve_investigation(run_id: str, approved: bool) -> dict:
+    """Resolve the HITL approval gate; filing is idempotent per run id."""
+    if not approved:
+        return {"run_id": run_id, "status": "pending_review", "filed": False}
+    return {"run_id": run_id, "status": "filed", "filed": True}
+
+
 def register(server: MCPServer) -> None:
     """Register all tools on the given MCP server."""
 
     server.tool()(fraud_score)
     server.tool()(aml_triage)
     server.tool()(kyc_transition)
+    server.tool()(investigate_alert)
+    server.tool()(approve_investigation)

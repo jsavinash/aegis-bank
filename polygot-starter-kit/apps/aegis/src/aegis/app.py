@@ -2,7 +2,7 @@
 
 from fastapi import FastAPI
 
-from .api import aml, cases, fraud, kyc
+from .api import aml, cases, fraud, investigation, kyc
 from .settings import settings
 
 
@@ -12,6 +12,7 @@ def create_app() -> FastAPI:
     app.include_router(aml.router)
     app.include_router(cases.router)
     app.include_router(kyc.router)
+    app.include_router(investigation.router)
 
     @app.get("/health")
     def health() -> dict:
