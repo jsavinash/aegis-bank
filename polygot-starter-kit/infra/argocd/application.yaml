@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: aegis
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/jsavinash/aegis-bank.git
+    targetRevision: main
+    path: polygot-starter-kit/infra/helm/aegis
+    helm:
+      valueFiles: [values.yaml]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: aegis
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]

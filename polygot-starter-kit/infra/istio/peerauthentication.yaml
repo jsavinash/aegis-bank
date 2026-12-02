@@ -1,0 +1,8 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: aegis-mtls
+  namespace: aegis
+spec:
+  mtls:
+    mode: STRICT

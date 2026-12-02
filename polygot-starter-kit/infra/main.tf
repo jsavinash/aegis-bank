@@ -29,3 +29,25 @@ provider "helm" {
 # Optional paid managed Kubernetes (unavoidable only if self-hosting is not viable):
 # provider "aws" { region = "us-east-1" }   # EKS
 # provider "google" { project = "..." }      # GKE
+resource "kubernetes_namespace" "aegis" {
+  metadata {
+    name = var.namespace
+  }
+}
+
+resource "helm_release" "aegis" {
+  name       = "aegis"
+  namespace  = kubernetes_namespace.aegis.metadata[0].name
+  chart      = "${path.module}/helm/aegis"
+  depends_on = [kubernetes_namespace.aegis]
+
+  values = [
+    yamlencode({
+      environment = var.environment
+      image = {
+        repository = "aegis/aegis"
+        tag        = var.image_tag
+      }
+    })
+  ]
+}
