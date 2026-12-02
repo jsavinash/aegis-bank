@@ -45,7 +45,7 @@ class DoclingParser:
 
 class VectorStore(Protocol):
     def upsert(self, item: EvidenceItem) -> None: ...
-    def search(self, query: str, k: int = 3) -> list[EvidenceItem]: ...
+    def search(self, query: str, k: int = 3, tenant: str | None = None) -> list[EvidenceItem]: ...
 
 
 @dataclass
@@ -59,19 +59,22 @@ class InMemoryVectorStore:
     def upsert(self, item: EvidenceItem) -> None:
         self._items.append(item)
 
-    def search(self, query: str, k: int = 3) -> list[EvidenceItem]:
+    def search(self, query: str, k: int = 3, tenant: str | None = None) -> list[EvidenceItem]:
+        scoped = [
+            item
+            for item in self._items
+            if (tenant is None or item.tenant == tenant) and item.superseded_on is None
+        ]
         if self.embedder is not None:
             query_vector = self.embedder.encode(query)  # type: ignore[attr-defined]
             scored: list[tuple[float, EvidenceItem]] = []
-            for item in self._items:
-                if item.superseded_on is not None:
-                    continue
+            for item in scoped:
                 vector = self.embedder.encode(item.snippet)  # type: ignore[attr-defined]
                 scored.append((cosine(query_vector, vector), item))
             scored.sort(key=lambda t: -t[0])
             items = [item for _, item in scored[:k]]
         else:
-            items = HybridRetriever(self._items).search(query, k)
+            items = HybridRetriever(scoped).search(query, k)
         if self.reranker is not None and items:
             docs = [(item.ref, item.snippet) for item in items]
             ranked = self.reranker.rerank(query, docs)  # type: ignore[attr-defined]
@@ -118,17 +121,19 @@ class QdrantVectorStore:
                 "source": item.source,
                 "kind": item.kind,
                 "snippet": item.snippet,
+                "tenant": item.tenant,
             },
         }
         self._request(
             "PUT", f"/collections/{self.collection}/points?wait=true", {"points": [point]}
         )
 
-    def search(self, query: str, k: int = 3) -> list[EvidenceItem]:
+    def search(self, query: str, k: int = 3, tenant: str | None = None) -> list[EvidenceItem]:
         vector = self.embedder.encode(query)  # type: ignore[attr-defined]
-        decoded = self._request(
-            "POST", f"/collections/{self.collection}/points/search", {"vector": vector, "limit": k}
-        )
+        body: dict[str, object] = {"vector": vector, "limit": k}
+        if tenant is not None:
+            body["filter"] = {"must": [{"key": "tenant", "match": {"value": tenant}}]}
+        decoded = self._request("POST", f"/collections/{self.collection}/points/search", body)
         results = decoded.get("result", [])
         items: list[EvidenceItem] = []
         if isinstance(results, list):

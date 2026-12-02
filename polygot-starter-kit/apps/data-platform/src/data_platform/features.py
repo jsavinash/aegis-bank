@@ -59,27 +59,37 @@ class FeatureStore:
 
     repo: FeatureRepository = field(default_factory=InMemoryFeatureRepository)
 
-    def set(self, entity: str, feature: str, value: float) -> None:
-        self.repo.put(entity, feature, value)
+    @staticmethod
+    def _key(tenant: str, entity: str) -> str:
+        return f"{tenant}:{entity}"
 
-    def get(self, entity: str, feature: str, default: float | None = None) -> float | None:
-        value = self.repo.get(entity, feature)
+    def set(self, entity: str, feature: str, value: float, tenant: str = "default") -> None:
+        self.repo.put(self._key(tenant, entity), feature, value)
+
+    def get(
+        self, entity: str, feature: str, default: float | None = None, tenant: str = "default"
+    ) -> float | None:
+        value = self.repo.get(self._key(tenant, entity), feature)
         return default if value is None else value
 
-    def get_many(self, entity: str, features: list[str]) -> dict[str, float]:
-        online = self.entity_features(entity)
+    def get_many(
+        self, entity: str, features: list[str], tenant: str = "default"
+    ) -> dict[str, float]:
+        online = self.entity_features(entity, tenant)
         return {name: online.get(name, 0.0) for name in features}
 
-    def entity_features(self, entity: str) -> dict[str, float]:
-        return dict(self.repo.all().get(entity, {}))
+    def entity_features(self, entity: str, tenant: str = "default") -> dict[str, float]:
+        return dict(self.repo.all().get(self._key(tenant, entity), {}))
 
     def offline_snapshot(self) -> dict[str, dict[str, float]]:
         """Offline view identical to online (parity)."""
         return self.repo.all()
 
-    def build_vector(self, entity: str, features: list[str]) -> dict[str, float]:
+    def build_vector(
+        self, entity: str, features: list[str], tenant: str = "default"
+    ) -> dict[str, float]:
         """Feature dict for a served model; missing features default to 0.0."""
-        online = self.entity_features(entity)
+        online = self.entity_features(entity, tenant)
         return {name: online.get(name, 0.0) for name in features}
 
 

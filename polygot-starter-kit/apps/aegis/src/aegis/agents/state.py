@@ -19,6 +19,7 @@ class EvidenceItem(BaseModel):
     kind: str
     ref: str
     snippet: str
+    tenant: str = "default"
     in_force_from: str | None = None
     superseded_on: str | None = None
 
